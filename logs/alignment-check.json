@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-30T02:28:10.964Z",
+  "generatedAt": "2026-12-30T02:45:41.669Z",
   "ffmpeg": "ffmpeg version N-128391-g200a98d5b Copyright (c) 2000-2026 the FFmpeg developers\r",
   "ffprobe": "ffprobe version N-128352-gec887b13a8-20261103 Copyright (c) 2007-2026 the FFmpeg developers\r",
   "gate": "total+marker drift <=200ms decoded from WebM frames, 960x540, <=6MiB",
   "note": "per-session marker drift measured by tools/check-drift.mjs decoding the white/magenta/cyan sync flashes from the WebM frames (20fps, 50ms resolution), relative to match-start; replayMatch = recorded inputs replayed through the tagged sim reproduce result score/winner",
-  "passes": 101,
+  "passes": 106,
   "failures": 0,
   "versions": {
     "v0.1": 5,
@@ -483,5 +483,42 @@
       "maxDriftMs": 50,
       "replayMatch": true
     }
-  ]
+  ],
+  "playcanvasDemo": {
+    "sessionId": "playcanvas-demo",
+    "renderer": "playcanvas-2.25.0",
+    "configHash": "59c61ca1c804",
+    "sizeBytes": 3151520,
+    "resolution": "960x540",
+    "videoDurationMs": 46560,
+    "markers": [
+      {
+        "marker": "match-start",
+        "jsonlMs": 0,
+        "videoMs": 100,
+        "driftMs": 0
+      },
+      {
+        "marker": "midpoint",
+        "jsonlMs": 22500,
+        "videoMs": 22500,
+        "driftMs": 100
+      },
+      {
+        "marker": "match-end",
+        "jsonlMs": 45000,
+        "videoMs": 44950,
+        "driftMs": 150
+      }
+    ],
+    "totalDriftMs": 150,
+    "maxDriftMs": 150,
+    "keyframes": [
+      "playcanvas-demo-tick1314.png",
+      "playcanvas-demo-tick2631.png",
+      "playcanvas-demo-tick60.png"
+    ],
+    "matchesSession11": true,
+    "snapshotCount": 45
+  }
 }

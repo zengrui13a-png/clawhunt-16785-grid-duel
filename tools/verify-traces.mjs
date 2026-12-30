@@ -33,13 +33,29 @@ check('ffmpeg+ffprobe available', !!ffprobeVersion && !!ffmpegVersion,
   [ffmpegVersion, ffprobeVersion].filter(Boolean).join(' | ') || 'ffmpeg/ffprobe not on PATH');
 // manifest slot table: 15 slots, five targetLabel slots per version
 // (targetLabel is the coverage slot; actualLabel may differ, see manifest).
+let manifest = null;
 try {
-  const manifest = JSON.parse(readFileSync(join(root,'traces/manifest.json'),'utf8'));
+  manifest = JSON.parse(readFileSync(join(root,'traces/manifest.json'),'utf8'));
   const labels = ['win','loss','draw','high-intensity','boundary'];
   const ok = manifest.slots.length === 15 && [1,2,3].every(v =>
     labels.every(l => manifest.slots.some(s => s.version === `v0.${v}` && s.targetLabel === l)));
   check('manifest 15 slots, five targetLabel slots per version', ok, `${manifest.slots.length} slots`);
 } catch (e) { check('manifest 15 slots, five targetLabel slots per version', false, e.message); }
+// Check A: manifest configHashes match live SHA-256 of game/config/v0.1..v0.3.json (LF-normalized).
+{
+  const cfgBad = [];
+  for (const v of ['v0.1', 'v0.2', 'v0.3']) {
+    const cfgPath = join(root, 'game', 'config', `${v}.json`);
+    if (!existsSync(cfgPath)) { cfgBad.push(`${v}:missing`); continue; }
+    const sha = createHash('sha256').update(readFileSync(cfgPath, 'utf8').replace(/\r\n/g, '\n')).digest('hex');
+    const entry = manifest?.configHashes?.[v];
+    if (!entry || entry.sha256 !== sha || entry.short !== sha.slice(0, 12)) {
+      cfgBad.push(`${v}:mismatch(actual=${sha.slice(0, 12)},manifest=${entry?.short ?? 'none'})`);
+    }
+  }
+  check('manifest configHashes match game/config/*.json SHA-256', cfgBad.length === 0,
+    cfgBad.length ? cfgBad.join(', ') : 'v0.1/v0.2/v0.3 verified');
+}
 // structure
 const expected = Array.from({length:15},(_,i)=>`session-${String(i+1).padStart(2,'0')}`);
 const missing = [];
@@ -194,6 +210,57 @@ check('review keyframe/session references exist', badKfRefs.length === 0 && badS
     : 'all referenced keyframes and sessions exist');
 check('review 40-char commit SHAs resolve in git', badShaRefs.length === 0 && checkedShas.size > 0,
   badShaRefs.length ? badShaRefs.join(', ') : `${checkedShas.size} unique commit SHAs resolved`);
+// Check B: playcanvas-demo WebGL cross-renderer equivalence trace vs session-11.
+let playcanvasDemo = null;
+{
+  const pcWebm = join(root, 'traces/playcanvas-demo.webm');
+  const pcJsonl = join(root, 'traces/playcanvas-demo.jsonl');
+  const s11Jsonl = join(root, 'traces/session-11.jsonl');
+  const kfDir = join(root, 'traces/keyframes');
+  const pcKfs = existsSync(kfDir)
+    ? readdirSync(kfDir).filter(f => f.startsWith('playcanvas-demo-tick') && f.endsWith('.png')).sort()
+    : [];
+  const filesOk = existsSync(pcWebm) && existsSync(pcJsonl) && pcKfs.length >= 3;
+  check('playcanvas-demo WebGL trace files present (>=3 keyframes)', filesOk,
+    filesOk ? `webm+jsonl+${pcKfs.length} keyframes` : `missing (kfs=${pcKfs.length})`);
+  if (filesOk) {
+    const pcDrift = spawnSync(process.execPath, [join(root, 'tools/check-drift.mjs'), pcWebm, pcJsonl], { encoding: 'utf8' });
+    let pcDriftJson = null;
+    try { pcDriftJson = JSON.parse(pcDrift.stdout); } catch {}
+    const pcMarkers = pcDriftJson?.checks?.markers?.items || null;
+    const pcMaxDrift = pcMarkers ? Math.max(...pcMarkers.map(m => m.driftMs)) : null;
+    check('playcanvas-demo drift/size/resolution gate', pcDrift.status === 0,
+      `exit=${pcDrift.status} maxDriftMs=${pcMaxDrift} sizeMiB=${pcDriftJson?.checks?.size?.miB}`);
+    const pcRecs = readFileSync(pcJsonl, 'utf8').trim().split('\n').map(l => JSON.parse(l));
+    const s11Recs = readFileSync(s11Jsonl, 'utf8').trim().split('\n').map(l => JSON.parse(l));
+    const pcHdr = pcRecs[0], pcRes = pcRecs[pcRecs.length - 1], s11Res = s11Recs[s11Recs.length - 1];
+    const expectedCfg = manifest?.configHashes?.['v0.3']?.short;
+    const hdrOk = pcHdr.renderer === 'playcanvas-2.25.0' && pcHdr.configHash === expectedCfg;
+    check('playcanvas-demo header renderer & SHA-256 configHash', hdrOk,
+      `renderer=${pcHdr.renderer} configHash=${pcHdr.configHash}`);
+    const snaps = (recs) => recs.filter(r => r.type === 'snapshot').map(r => [r.tick, r.score, r.positions]);
+    const pcSnaps = snaps(pcRecs), s11Snaps = snaps(s11Recs);
+    const equivOk = JSON.stringify(pcSnaps) === JSON.stringify(s11Snaps) &&
+      JSON.stringify(pcRes.score) === JSON.stringify(s11Res.score) &&
+      pcRes.winner === s11Res.winner;
+    check('playcanvas-demo 45 snapshots & result match session-11 identically', equivOk,
+      `snaps=${pcSnaps.length}/${s11Snaps.length} score=${pcRes.score}/${s11Res.score} winner=${pcRes.winner}/${s11Res.winner}`);
+    playcanvasDemo = {
+      sessionId: 'playcanvas-demo',
+      renderer: pcHdr.renderer,
+      configHash: pcHdr.configHash,
+      sizeBytes: statSync(pcWebm).size,
+      resolution: pcDriftJson ? `${pcDriftJson.checks.resolution.w}x${pcDriftJson.checks.resolution.h}` : null,
+      videoDurationMs: pcDriftJson?.videoDurationMs ?? null,
+      markers: pcMarkers,
+      totalDriftMs: pcDriftJson?.checks?.totalDrift?.ms ?? null,
+      maxDriftMs: pcMaxDrift,
+      keyframes: pcKfs,
+      matchesSession11: equivOk,
+      snapshotCount: pcSnaps.length,
+    };
+  }
+}
 mkdirSync(join(root,'logs'), {recursive:true});
 writeFileSync(join(root,'logs/alignment-check.json'), JSON.stringify({
   generatedAt: new Date().toISOString(), ffmpeg: ffmpegVersion, ffprobe: ffprobeVersion,
@@ -201,6 +268,7 @@ writeFileSync(join(root,'logs/alignment-check.json'), JSON.stringify({
   note: 'per-session marker drift measured by tools/check-drift.mjs decoding the white/magenta/cyan sync flashes from the WebM frames (20fps, 50ms resolution), relative to match-start; replayMatch = recorded inputs replayed through the tagged sim reproduce result score/winner',
   passes, failures, versions, modes,
   maxDriftMs: sessionDetails.length ? Math.max(...sessionDetails.map(d=>d.maxDriftMs ?? -1)) : null,
-  sessions: sessionDetails }, null, 2) + '\n');
+  sessions: sessionDetails,
+  playcanvasDemo }, null, 2) + '\n');
 console.log(`verify:traces ${failures===0?'PASS':'FAIL'} (${passes} pass, ${failures} fail)`);
 process.exit(failures===0?0:1);

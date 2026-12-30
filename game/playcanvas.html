@@ -8,8 +8,11 @@ font-family:system-ui,sans-serif;overflow:hidden}
 #hud{position:fixed;top:0;left:0;right:0;padding:10px 16px;pointer-events:none;
 font-size:18px;text-shadow:0 1px 3px #000}
 #hud .sub{font-size:13px;opacity:.85}
-#freeze{color:#f6e05e;font-weight:700}</style></head>
+#freeze{color:#f6e05e;font-weight:700}
+#sync{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+font-size:64px;font-weight:700;background:#000;color:#000;z-index:99}</style></head>
 <body>
+<div id="sync"></div>
 <canvas id="game-canvas"></canvas>
 <div id="hud"><div id="score">Grid Duel</div>
 <div class="sub" id="help"></div><div id="freeze"></div></div>
@@ -33,10 +36,41 @@ font-size:18px;text-shadow:0 1px 3px #000}
 var params = new URLSearchParams(location.search);
 var seed = Number(params.get('seed') || 42) >>> 0;
 var mode = params.get('mode') || 'ai-vs-ai';
+var recordMode = params.get('record') === '1';
+var sessionId = params.get('session') || 'playcanvas-demo';
+var gameVersion = params.get('version') || 'v0.3';
+var gitCommit = params.get('commit') || 'uncommitted';
+var configHash = params.get('configHash') || 'v0.3-default';
 var sim = window.GridDuelSim;
 var state = sim.createState(seed);
 var rng = sim.mulberry32(seed ^ 0x9e3779b9);
 var aiInputs = [{ dx: 0, dy: 0 }, { dx: 0, dy: 0 }];
+var trace = [];
+var seq = 0;
+var startPerf = null;
+var recordDone = false;
+var MARKER_COLORS = { 'match-start': '#ffffff', 'midpoint': '#ff00ff', 'match-end': '#00ffff' };
+function pushTrace(rec) { if (recordMode) { rec.seq = seq++; trace.push(rec); } }
+function triggerMarker(name) {
+  if (!recordMode) return;
+  var el = document.getElementById('sync');
+  el.textContent = 'SYNC ' + name + ' tick=' + state.tick;
+  el.style.background = MARKER_COLORS[name] || '#000';
+  el.style.color = '#000';
+  el.style.display = 'flex';
+  pushTrace({ type: 'sync', tick: state.tick, tMs: Math.round(state.tick * 1000 / sim.TICK_RATE), marker: name });
+  setTimeout(function () { el.style.display = 'none'; }, 400);
+}
+if (recordMode) {
+  pushTrace({
+    type: 'header', schemaVersion: 1, sessionId: sessionId,
+    gameVersion: gameVersion, gitCommit: gitCommit, configHash: configHash,
+    seed: seed, tickRate: sim.TICK_RATE, mode: mode,
+    renderer: 'playcanvas-' + (window.pc ? pc.version : 'unknown'),
+    videoFile: sessionId + '.webm', videoOffsetMs: null, videoTailPaddingMs: 600,
+    note: 'WebGL PlayCanvas cross-renderer equivalence trace against the same authoritative sim.'
+  });
+}
 var keys = {};
 addEventListener('keydown', function (e) {
   keys[e.code] = true;
@@ -166,10 +200,48 @@ function render() {
   freezeEl.textContent = state.freezeStreak > 0 ? 'FREEZE x' + state.freezeStreak : '';
 }
 
+function stepRecordTick() {
+  if (state.tick === Math.floor(sim.DURATION_TICKS / 2)) triggerMarker('midpoint');
+  if (state.tick % 12 === 0) {
+    aiInputs = [playerInput(0), playerInput(1)];
+    aiInputs.forEach(function (d, i) {
+      var a = d.dx > 0 ? 'right' : d.dx < 0 ? 'left' : d.dy > 0 ? 'down' : d.dy < 0 ? 'up' : 'none';
+      pushTrace({ type: 'input', tick: state.tick, tMs: Math.round(state.tick * 1000 / sim.TICK_RATE), player: i, action: a });
+    });
+  }
+  var stepInputs = [
+    (mode === 'local' || mode === 'vs-ai') ? playerInput(0) : aiInputs[0],
+    mode === 'local' ? playerInput(1) : aiInputs[1]
+  ];
+  var before = state.events.length;
+  sim.step(state, stepInputs);
+  for (var i = before; i < state.events.length; i++) {
+    var ev = state.events[i];
+    pushTrace({ type: 'event', tick: ev.tick, tMs: Math.round(ev.tick * 1000 / sim.TICK_RATE), event: ev.event, player: ev.player, cell: ev.cell });
+  }
+  if (state.tick % 60 === 0) {
+    var snap = sim.snapshot(state);
+    pushTrace({ type: 'snapshot', tick: snap.tick, tMs: snap.tMs, score: snap.score, positions: snap.positions });
+  }
+  if (state.tick >= sim.DURATION_TICKS) {
+    triggerMarker('match-end');
+    var endSnap = sim.snapshot(state);
+    pushTrace({ type: 'result', tick: endSnap.tick, tMs: endSnap.tMs, winner: endSnap.winner, score: endSnap.score });
+    recordDone = true;
+    window.__GRID_DUEL_DONE__ = true;
+  }
+}
+
 /* Fixed-tick accumulator: sim tick is authoritative, render follows. */
 var accumulator = 0, TICK_DT = 1 / sim.TICK_RATE;
 app.on('update', function (dt) {
-  if (state.phase === 'playing') {
+  if (recordMode) {
+    if (startPerf !== null && !recordDone) {
+      var target = Math.min(sim.DURATION_TICKS, Math.floor((performance.now() - startPerf) * sim.TICK_RATE / 1000));
+      var guardRec = 0;
+      while (state.tick < target && !recordDone && guardRec++ < 600) stepRecordTick();
+    }
+  } else if (state.phase === 'playing') {
     accumulator += Math.min(dt, 0.25);
     var guard = 0;
     while (accumulator >= TICK_DT && state.phase === 'playing' && guard++ < 30) {
@@ -189,7 +261,18 @@ render();
 
 window.__GRID_DUEL_PC__ = {
   state: state, sim: sim, app: app, mode: mode, seed: seed,
+  trace: trace,
   pcVersion: pc.version,
+  start: function () {
+    if (recordMode && startPerf === null) {
+      startPerf = performance.now();
+      triggerMarker('match-start');
+    }
+  },
   snapshot: function () { return sim.snapshot(state); }
 };
+if (recordMode) {
+  window.__GRID_DUEL__ = window.__GRID_DUEL_PC__;
+  if (params.get('autostart') === '1') window.__GRID_DUEL_PC__.start();
+}
 </script></body></html>

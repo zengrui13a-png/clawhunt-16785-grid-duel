@@ -39,7 +39,7 @@ fixed-version must not, dual assertions in verify; video 960x540 WebM
 ## Requirement map
 | ID | Requirement | Evidence | Gate |
 |---|---|---|---|
-| R1 | runnable game project + version history; PlayCanvas offline, local 1v1 + rule AI | game/ incl. game/playcanvas.html + vendor/ PlayCanvas 2.25.0, config, tags | starts offline zero external requests (logs/playcanvas-check.json), sim deterministic; PlayCanvas layer is post-v0.3 packaging, traces recorded via canvas entry on identical sim |
+| R1 | runnable game project + version history; PlayCanvas offline, local 1v1 + rule AI | game/ incl. game/playcanvas.html + vendor/ PlayCanvas 2.25.0, config, tags, traces/playcanvas-demo.* | starts offline zero external requests (logs/playcanvas-check.json), sim deterministic; PlayCanvas layer is post-v0.3 packaging with 45s WebGL equivalence trace matching session-11 identically (45/45 snapshots, drift 150ms) |
 | R2 | traces aligned picture/input/result | traces/session-01..15 | drift total+markers <=200ms |
 | R3 | review locatable to version/scene | review/, bug files | refs/SHAs verified in verify:traces, dual assertions pass |
 | R4 | structure/format + supply volume | README | stated: 1 set, then 3-4/month |

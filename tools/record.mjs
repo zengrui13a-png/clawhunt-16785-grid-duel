@@ -1,7 +1,8 @@
 // Session recorder (Playwright recordVideo, real browser recording).
-// Usage: node tools/record.mjs <sessionId> <seed> <mode> <gameVersion> <gitCommit> [outDir]
+// Usage: node tools/record.mjs <sessionId> <seed> <mode> <gameVersion> <gitCommit> [outDir] [--playcanvas]
 // Default outDir traces/ (formal). Smoke runs pass traces/smoke (gitignored)
 // and must never be presented as formal version history.
+// Optional --playcanvas records from game/playcanvas.html?record=1 (WebGL).
 // Writes <outDir>/<sessionId>.webm + .jsonl, decodes sync markers from the
 // video via tools/check-drift.mjs, extracts keyframes to
 // <outDir>/keyframes/<sessionId>-tick<tick>.png (start/mid/end neighbourhood).
@@ -14,9 +15,12 @@ import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { extname, join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-const [sessionId, seedArg, mode, gameVersion, gitCommit, outArg] = process.argv.slice(2);
+const rawArgs = process.argv.slice(2);
+const usePlayCanvas = rawArgs.includes('--playcanvas');
+const posArgs = rawArgs.filter(a => a !== '--playcanvas');
+const [sessionId, seedArg, mode, gameVersion, gitCommit, outArg] = posArgs;
 if (!sessionId || !seedArg || !mode || !gameVersion || !gitCommit) {
-  console.error('usage: record.mjs <sessionId> <seed> <mode> <gameVersion> <gitCommit> [outDir]');
+  console.error('usage: record.mjs <sessionId> <seed> <mode> <gameVersion> <gitCommit> [outDir] [--playcanvas]');
   process.exit(2);
 }
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -47,7 +51,9 @@ const configHash = existsSync(cfgPath)
   : `${gameVersion}-default`;
 const relPosix = (p) => relative(root, p).replace(/\\/g, '/');
 const q = new URLSearchParams({ seed: seedArg, mode, session: sessionId, version: gameVersion, commit: gitCommit, configHash, autostart: '1' });
-await page.goto(`http://127.0.0.1:${port}/game/index.html?${q}`);
+if (usePlayCanvas) q.set('record', '1');
+const entryPath = usePlayCanvas ? 'game/playcanvas.html' : 'game/index.html';
+await page.goto(`http://127.0.0.1:${port}/${entryPath}?${q}`);
 if (mode === 'keyboard-agent-vs-ai') {
   // Keyboard-agent (agent on arrow keys, not a human): 4 s edge probe
   // (hold Right into the wall, boundary clamping on camera), then the
@@ -81,7 +87,8 @@ if (mode === 'keyboard-agent-vs-ai') {
 }
 await page.waitForFunction(() => window.__GRID_DUEL_DONE__ === true, null, { timeout: 120000 });
 await page.waitForTimeout(700);
-const trace = await page.evaluate(() => window.__GRID_DUEL__.trace);
+const trace = await page.evaluate(() =>
+  (window.__GRID_DUEL_PC__ ? window.__GRID_DUEL_PC__.trace : window.__GRID_DUEL__.trace));
 const videoPath = await page.video().path();
 await context.close(); await browser.close(); server.close();
 const webmPath = join(outDir, `${sessionId}.webm`);

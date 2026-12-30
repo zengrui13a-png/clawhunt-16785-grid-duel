@@ -64,8 +64,8 @@
       "shotStats": {
         "width": 960,
         "height": 540,
-        "meanLuma": 30.86,
-        "brightRatio": 0.2271
+        "meanLuma": 30.27,
+        "brightRatio": 0.2264
       }
     },
     "vs-ai": {
@@ -140,8 +140,8 @@
       ],
       "pcVersion": "2.25.0",
       "before": {
-        "tick": 9,
-        "tMs": 150,
+        "tick": 7,
+        "tMs": 117,
         "phase": "playing",
         "score": [
           1,
@@ -165,8 +165,8 @@
         "winner": null
       },
       "after": {
-        "tick": 52,
-        "tMs": 867,
+        "tick": 48,
+        "tMs": 800,
         "phase": "playing",
         "score": [
           4,
@@ -182,9 +182,9 @@
             4
           ]
         ],
-        "frozen": 2,
-        "freezeStreak": 2,
-        "maxFreezeStreak": 2,
+        "frozen": 1,
+        "freezeStreak": 1,
+        "maxFreezeStreak": 1,
         "freezeEpisodes": 1,
         "escapes": 0,
         "winner": null

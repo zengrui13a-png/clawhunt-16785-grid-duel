@@ -1,0 +1,87 @@
+{
+  "webm": "traces/playcanvas-demo.webm",
+  "jsonl": "traces/playcanvas-demo.jsonl",
+  "ffprobe": "ffprobe version N-128352-gec887b13a8-20261103 Copyright (c) 2007-2026 the FFmpeg developers\r",
+  "videoDurationMs": 46560,
+  "checks": {
+    "markersDecoded": {
+      "pass": true,
+      "decoded": [
+        {
+          "marker": "match-start",
+          "jsonlMs": 0,
+          "frame": 2,
+          "videoMs": 100
+        },
+        {
+          "marker": "midpoint",
+          "jsonlMs": 22500,
+          "frame": 450,
+          "videoMs": 22500
+        },
+        {
+          "marker": "match-end",
+          "jsonlMs": 45000,
+          "frame": 899,
+          "videoMs": 44950
+        }
+      ]
+    },
+    "totalDrift": {
+      "ms": 150,
+      "gate": 200,
+      "pass": true
+    },
+    "markers": {
+      "source": "decoded-from-webm-frames",
+      "items": [
+        {
+          "marker": "match-start",
+          "jsonlMs": 0,
+          "videoMs": 100,
+          "driftMs": 0
+        },
+        {
+          "marker": "midpoint",
+          "jsonlMs": 22500,
+          "videoMs": 22500,
+          "driftMs": 100
+        },
+        {
+          "marker": "match-end",
+          "jsonlMs": 45000,
+          "videoMs": 44950,
+          "driftMs": 150
+        }
+      ],
+      "pass": true
+    },
+    "size": {
+      "miB": 3.006,
+      "gateMiB": 6,
+      "pass": true
+    },
+    "resolution": {
+      "w": 960,
+      "h": 540,
+      "pass": true
+    }
+  }
+}
+{
+  "ok": true,
+  "sessionId": "playcanvas-demo",
+  "seed": 15,
+  "mode": "ai-vs-ai",
+  "gameVersion": "v0.3",
+  "gitCommit": "55a2c5dd4d53c5f3dc6396c9e9af50d71f0b0022",
+  "configHash": "59c61ca1c804",
+  "records": 557,
+  "webmPath": "traces/playcanvas-demo.webm",
+  "jsonlPath": "traces/playcanvas-demo.jsonl",
+  "keyframes": [
+    "traces/keyframes/playcanvas-demo-tick60.png",
+    "traces/keyframes/playcanvas-demo-tick1314.png",
+    "traces/keyframes/playcanvas-demo-tick2631.png"
+  ]
+}

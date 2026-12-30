@@ -1,6 +1,7 @@
 PASS ffmpeg+ffprobe available — ffmpeg version N-128391-g200a98d5b Copyright (c) 2000-2026 the FFmpeg developers
  | ffprobe version N-128352-gec887b13a8-20261103 Copyright (c) 2007-2026 the FFmpeg developers
 PASS manifest 15 slots, five targetLabel slots per version — 15 slots
+PASS manifest configHashes match game/config/*.json SHA-256 — v0.1/v0.2/v0.3 verified
 PASS 15 formal sessions present (webm+jsonl) — all present
 PASS session-01 schema header/result/sync x3 — header=header result=result sync=3
 PASS session-01 seq/tick/tMs monotonic
@@ -100,7 +101,11 @@ PASS review files present — SCHEMA.md, balance-analysis.md, bug-001.md, bug-00
 PASS review bug reports match schema (fields + 40-char SHAs) — 3 bug reports valid
 PASS review keyframe/session references exist — all referenced keyframes and sessions exist
 PASS review 40-char commit SHAs resolve in git — 3 unique commit SHAs resolved
-verify:traces PASS (101 pass, 0 fail)
+PASS playcanvas-demo WebGL trace files present (>=3 keyframes) — webm+jsonl+3 keyframes
+PASS playcanvas-demo drift/size/resolution gate — exit=0 maxDriftMs=150 sizeMiB=3.006
+PASS playcanvas-demo header renderer & SHA-256 configHash — renderer=playcanvas-2.25.0 configHash=59c61ca1c804
+PASS playcanvas-demo 45 snapshots & result match session-11 identically — snaps=45/45 score=48,38/48,38 winner=0/0
+verify:traces PASS (106 pass, 0 fail)
 PASS bug-001 v0.1 seed7 deadlock frozen=253 — frozen=253 score=18,18
 PASS bug-001 v0.2 seed7 no deadlock — frozen=0 maxStreak=0 score=34,53
 PASS bug-002 v0.1 swap passes through — {"positions":[[5,4],[4,4]],"frozen":0}

@@ -10,7 +10,7 @@ bundled zero-dependency `tools/serve.mjs` (no `python3` required).
 | command | expected | gate it proves |
 |---|---|---|
 | `npm ci` | installs @playwright/test 1.66.1 (lockfile-pinned) | reproducible tooling |
-| `npm run verify:traces` | `verify:traces PASS (101 pass, 0 fail)` then `bug-checks PASS (6/6)`, exit 0 | JSONL monotonic, marker drift <=200ms, replay match, vendor SHA-256, review refs/SHAs, bug dual assertions |
+| `npm run verify:traces` | `verify:traces PASS (106 pass, 0 fail)` then `bug-checks PASS (6/6)`, exit 0 | JSONL monotonic, marker drift <=200ms, replay match, config/vendor SHA-256, review refs/SHAs, PlayCanvas WebGL equivalence trace, bug dual assertions |
 | `npm run serve` then open `http://127.0.0.1:8000/game/playcanvas.html?mode=vs-ai` | playable offline, zero network requests | PlayCanvas entry, local 1v1 (`?mode=local`) + rule AI |
 | `npx playwright install chromium && npm run check:playcanvas` | `pass: true`, all three modes | headless PlayCanvas evidence (Chromium download only needed for recording / this check) |
 | `node tools/bug-replay.mjs v0.1 7` | frozen=253, 18-18 | bug-001 reproduces on tagged v0.1 code |
@@ -70,7 +70,14 @@ rule AI (same discrete input interface for human/script/keyboard-agent).
   commit after v0.3: the 15 recorded sessions were captured from the
   canvas entry rendering the identical sim, and the v0.1-v0.3
   version history/tags are unchanged — the PlayCanvas layer is not
-  backdated into that history. Headless evidence:
+  backdated into that history. To prove cross-renderer equivalence
+  directly in WebGL, `traces/playcanvas-demo.webm` + `.jsonl` + 3
+  keyframes were recorded via `node tools/record.mjs playcanvas-demo 15 ai-vs-ai v0.3 55a2c5dd4d53c5f3dc6396c9e9af50d71f0b0022 traces --playcanvas`:
+  `renderer: "playcanvas-2.25.0"`, live SHA-256 `configHash: "59c61ca1c804"`,
+  max marker drift 150 ms (`<=200 ms`, 3.006 MiB, 960x540), and all 45
+  snapshots + final `[48, 38]` winner `0` match `traces/session-11.jsonl`
+  identically (checked automatically by `npm run verify:traces`).
+  Headless evidence:
   `npm run check:playcanvas` -> `logs/playcanvas-check.json`
   + `logs/playcanvas-entry.png` (ai-vs-ai/vs-ai/local modes incl. key
   response, zero console/page errors, zero external requests, sim

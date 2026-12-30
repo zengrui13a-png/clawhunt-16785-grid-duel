@@ -33,3 +33,7 @@ frames (white/magenta/cyan sync flashes), 960x540, <=6MiB.
 Alignment is two-layer: JSONL tick-level agreement (input/state/tick
 overlay) plus bounded <=200ms recording sync; not literal zero offset.
 Keyframes: traces/keyframes/session-NN-tick<tick>.png (start/mid/end).
+Bonus WebGL equivalence trace: `playcanvas-demo.webm` + `.jsonl`
+(+ `keyframes/playcanvas-demo-tick*.png`) adds `renderer: "playcanvas-2.25.0"`
+and live SHA-256 `configHash` to the header and proves exact 45/45 snapshot
+equivalence with `session-11` (Canvas 2D) on the same unmodified sim.
