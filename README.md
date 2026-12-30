@@ -2,7 +2,7 @@
 
 ## One-command acceptance check
 Prerequisites: Node >= 20, `ffmpeg` + `ffprobe` on PATH (drift check
-decodes marker frames with ffmpeg and probes with ffprobe), full
+decodes marker frames with ffmpeg and probes with ffprobe), python3 for `npm run serve`, full
 `git clone` (tags/history required for cross-tag replay; shallow
 clones and ZIP downloads do not work).
 
@@ -84,7 +84,8 @@ rule AI (same discrete input interface for human/script/keyboard-agent).
 - `tools/` — `record.mjs` (real Playwright recordVideo + keyframes),
   `check-drift.mjs` (visual marker decode), `verify-traces.mjs`,
   `bug-replay.mjs` (cross-tag replay via git archive to a temp dir,
-  finally-cleaned; never in-place checkout), `freeze-stats.mjs`.
+  finally-cleaned; never in-place checkout), `freeze-stats.mjs`,
+  `bug-checks.mjs` (dual assertions), `check-playcanvas.mjs`.
 - `logs/` — verification evidence incl. per-session `alignment-check.json`; index in `logs/README.md`.
 
 ## Format
@@ -100,7 +101,7 @@ This order: 1 set. Follow-on capacity: 3-4 sets/month of the same
 kind, reusing the sim/trace/verify pipeline.
 
 ## Verify (full clone required)
-Cross-tag bug replay needs tags and history: use a full
+Cross-tag bug replay needs tags and history: use a python3 for `npm run serve`, full
 `git clone` — `--depth 1` shallow clones and GitHub ZIP downloads do
 not support it (`tools/bug-replay.mjs` says so explicitly).
 ```
