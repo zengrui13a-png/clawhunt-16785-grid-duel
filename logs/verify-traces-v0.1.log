@@ -1,0 +1,8 @@
+
+> grid-duel-16785@0.1.0 verify:traces
+> node tools/verify-traces.mjs
+
+PASS ffprobe available — ffprobe version 9.1 Copyright (c) 2007-2026 the FFmpeg developers
+PASS manifest 15 slots, five labels per version — 15 slots
+FAIL 15 formal sessions present (webm+jsonl) — missing 20: session-06.webm, session-06.jsonl, session-07.webm, session-07.jsonl, session-08.webm, session-08.jsonl … — formal recording not done yet
+verify:traces FAIL (2 pass, 1 fail) — formal sessions missing, gate not met

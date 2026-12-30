@@ -16,8 +16,8 @@ Evidence: seed 7 frozen=253 move-steps, max streak 253, score 18-18;
 `node tools/freeze-stats.mjs v0.1`). Repro after tagging:
 `node tools/bug-replay.mjs v0.1 7` -> frozen 253. Fix lands in a later
 version as real code; the same replay on that tag must show no
-deadlock. Formal `bug-001.md` is written with the v0.1 review, citing
-session traces.
+deadlock. Formal `review/bug-001.md` written with the v0.1 review
+(2026-12-30); replay on tag v0.1 seed 7 measured frozen=253, 18-18.
 
 ## Candidates not yet confirmed in a version (not bugs yet)
 - Swap pass-through: v0.1 does not freeze adjacent swaps. Whether it

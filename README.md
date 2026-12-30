@@ -1,10 +1,13 @@
 # Grid Duel 领地争锋 — #16785 playtest-review package
 
-Status: v0.1 prototype code frozen (real first version, no behaviour
-switches). Formal v0.1 sessions are recorded only after the release
-gate; a smoke recording under `traces/smoke/` (gitignored) validates the
-pipeline and is NOT formal version history. `verify:traces` honestly
-FAILs until 15 formal sessions exist.
+Status: v0.1 prototype tagged (7640ca3, real first version, no
+behaviour switches); formal v0.1 sessions session-01..05 recorded
+2026-12-30 with drift gate passed per session (see
+review/session-reviews.md; draw/high-intensity target slots honestly
+unfilled in v0.1 - scripted baseline too weak, see traces/manifest.json
+note). A smoke recording under `traces/smoke/` (gitignored) is NOT
+formal version history. `verify:traces` honestly FAILs until the
+v0.2/v0.3 sessions (10) exist.
 
 ## Game and mechanism mapping (bid wording -> implemented rule)
 1v1 timed territory duel, 9x9, 45 s, 60 Hz fixed tick, local play vs
