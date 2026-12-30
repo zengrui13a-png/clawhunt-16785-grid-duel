@@ -1,0 +1,344 @@
+{
+  "summary": {
+    "label": "v0.1",
+    "games": 23,
+    "deadlockGames": 4,
+    "longEpisodeGames": 7,
+    "maxFrozen": 253,
+    "maxStreak": 253,
+    "meanFrozen": 40.26,
+    "winners": {
+      "p0": 11,
+      "p1": 9,
+      "tie": 3
+    },
+    "scoreRange": [
+      18,
+      58
+    ]
+  },
+  "rows": [
+    {
+      "seed": 42,
+      "score": [
+        37,
+        46
+      ],
+      "winner": 1,
+      "frozen": 1,
+      "maxStreak": 1,
+      "episodes": 1,
+      "longEpisodes": 0,
+      "escapes": 0,
+      "deadlock": false
+    },
+    {
+      "seed": 7,
+      "score": [
+        18,
+        18
+      ],
+      "winner": -1,
+      "frozen": 253,
+      "maxStreak": 253,
+      "episodes": 1,
+      "longEpisodes": 1,
+      "escapes": 0,
+      "deadlock": true
+    },
+    {
+      "seed": 1,
+      "score": [
+        41,
+        43
+      ],
+      "winner": 1,
+      "frozen": 0,
+      "maxStreak": 0,
+      "episodes": 0,
+      "longEpisodes": 0,
+      "escapes": 0,
+      "deadlock": false
+    },
+    {
+      "seed": 2,
+      "score": [
+        32,
+        52
+      ],
+      "winner": 1,
+      "frozen": 2,
+      "maxStreak": 1,
+      "episodes": 2,
+      "longEpisodes": 0,
+      "escapes": 0,
+      "deadlock": false
+    },
+    {
+      "seed": 3,
+      "score": [
+        48,
+        36
+      ],
+      "winner": 0,
+      "frozen": 1,
+      "maxStreak": 1,
+      "episodes": 1,
+      "longEpisodes": 0,
+      "escapes": 0,
+      "deadlock": false
+    },
+    {
+      "seed": 4,
+      "score": [
+        37,
+        39
+      ],
+      "winner": 1,
+      "frozen": 145,
+      "maxStreak": 145,
+      "episodes": 1,
+      "longEpisodes": 1,
+      "escapes": 0,
+      "deadlock": true
+    },
+    {
+      "seed": 5,
+      "score": [
+        46,
+        38
+      ],
+      "winner": 0,
+      "frozen": 1,
+      "maxStreak": 1,
+      "episodes": 1,
+      "longEpisodes": 0,
+      "escapes": 0,
+      "deadlock": false
+    },
+    {
+      "seed": 6,
+      "score": [
+        44,
+        40
+      ],
+      "winner": 0,
+      "frozen": 0,
+      "maxStreak": 0,
+      "episodes": 0,
+      "longEpisodes": 0,
+      "escapes": 0,
+      "deadlock": false
+    },
+    {
+      "seed": 8,
+      "score": [
+        58,
+        26
+      ],
+      "winner": 0,
+      "frozen": 1,
+      "maxStreak": 1,
+      "episodes": 1,
+      "longEpisodes": 0,
+      "escapes": 0,
+      "deadlock": false
+    },
+    {
+      "seed": 9,
+      "score": [
+        34,
+        44
+      ],
+      "winner": 1,
+      "frozen": 173,
+      "maxStreak": 165,
+      "episodes": 2,
+      "longEpisodes": 1,
+      "escapes": 0,
+      "deadlock": true
+    },
+    {
+      "seed": 10,
+      "score": [
+        40,
+        44
+      ],
+      "winner": 1,
+      "frozen": 0,
+      "maxStreak": 0,
+      "episodes": 0,
+      "longEpisodes": 0,
+      "escapes": 0,
+      "deadlock": false
+    },
+    {
+      "seed": 11,
+      "score": [
+        44,
+        40
+      ],
+      "winner": 0,
+      "frozen": 0,
+      "maxStreak": 0,
+      "episodes": 0,
+      "longEpisodes": 0,
+      "escapes": 0,
+      "deadlock": false
+    },
+    {
+      "seed": 12,
+      "score": [
+        22,
+        19
+      ],
+      "winner": 0,
+      "frozen": 249,
+      "maxStreak": 249,
+      "episodes": 1,
+      "longEpisodes": 1,
+      "escapes": 0,
+      "deadlock": true
+    },
+    {
+      "seed": 13,
+      "score": [
+        36,
+        48
+      ],
+      "winner": 1,
+      "frozen": 21,
+      "maxStreak": 19,
+      "episodes": 3,
+      "longEpisodes": 1,
+      "escapes": 0,
+      "deadlock": false
+    },
+    {
+      "seed": 14,
+      "score": [
+        54,
+        30
+      ],
+      "winner": 0,
+      "frozen": 0,
+      "maxStreak": 0,
+      "episodes": 0,
+      "longEpisodes": 0,
+      "escapes": 0,
+      "deadlock": false
+    },
+    {
+      "seed": 15,
+      "score": [
+        46,
+        38
+      ],
+      "winner": 0,
+      "frozen": 0,
+      "maxStreak": 0,
+      "episodes": 0,
+      "longEpisodes": 0,
+      "escapes": 0,
+      "deadlock": false
+    },
+    {
+      "seed": 16,
+      "score": [
+        41,
+        41
+      ],
+      "winner": -1,
+      "frozen": 0,
+      "maxStreak": 0,
+      "episodes": 0,
+      "longEpisodes": 0,
+      "escapes": 0,
+      "deadlock": false
+    },
+    {
+      "seed": 17,
+      "score": [
+        48,
+        36
+      ],
+      "winner": 0,
+      "frozen": 3,
+      "maxStreak": 1,
+      "episodes": 3,
+      "longEpisodes": 0,
+      "escapes": 0,
+      "deadlock": false
+    },
+    {
+      "seed": 18,
+      "score": [
+        39,
+        45
+      ],
+      "winner": 1,
+      "frozen": 0,
+      "maxStreak": 0,
+      "episodes": 0,
+      "longEpisodes": 0,
+      "escapes": 0,
+      "deadlock": false
+    },
+    {
+      "seed": 19,
+      "score": [
+        46,
+        37
+      ],
+      "winner": 0,
+      "frozen": 23,
+      "maxStreak": 21,
+      "episodes": 3,
+      "longEpisodes": 1,
+      "escapes": 0,
+      "deadlock": false
+    },
+    {
+      "seed": 20,
+      "score": [
+        42,
+        42
+      ],
+      "winner": -1,
+      "frozen": 50,
+      "maxStreak": 49,
+      "episodes": 2,
+      "longEpisodes": 1,
+      "escapes": 0,
+      "deadlock": false
+    },
+    {
+      "seed": 21,
+      "score": [
+        41,
+        42
+      ],
+      "winner": 1,
+      "frozen": 3,
+      "maxStreak": 1,
+      "episodes": 3,
+      "longEpisodes": 0,
+      "escapes": 0,
+      "deadlock": false
+    },
+    {
+      "seed": 22,
+      "score": [
+        48,
+        35
+      ],
+      "winner": 0,
+      "frozen": 0,
+      "maxStreak": 0,
+      "episodes": 0,
+      "longEpisodes": 0,
+      "escapes": 0,
+      "deadlock": false
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "gameVersion": "v0.2",
+  "status": "placeholder-not-yet-recorded",
+  "note": "balance revision ONLY from v0.1 evidence; record 5 sessions",
+  "board": "9x9",
+  "durationSec": 45,
+  "tickRate": 60,
+  "moveEveryTicks": 10,
+  "nodes": [
+    [
+      4,
+      1
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      4,
+      7
+    ]
+  ],
+  "nodeScore": 2,
+  "sessionsPlanned": 5,
+  "modesPerVersion": {
+    "ai-vs-ai": 2,
+    "scripted-vs-ai": 2,
+    "keyboard-agent-vs-ai": 1
+  }
+}

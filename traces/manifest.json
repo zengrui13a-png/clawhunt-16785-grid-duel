@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "slots": [
+    {
+      "session": "session-01",
+      "version": "v0.1",
+      "mode": "ai-vs-ai",
+      "targetLabel": "win",
+      "actualLabel": null,
+      "status": "pending",
+      "construction": "ai-vs-ai seed selection",
+      "keyframes": "traces/keyframes/session-01-*.png"
+    },
+    {
+      "session": "session-02",
+      "version": "v0.1",
+      "mode": "ai-vs-ai",
+      "targetLabel": "loss",
+      "actualLabel": null,
+      "status": "pending",
+      "construction": "ai-vs-ai seed selection",
+      "keyframes": "traces/keyframes/session-02-*.png"
+    },
+    {
+      "session": "session-03",
+      "version": "v0.1",
+      "mode": "scripted-vs-ai",
+      "targetLabel": "draw",
+      "actualLabel": null,
+      "status": "pending",
+      "construction": "scripted/keyboard-agent construction labelled in header mode",
+      "keyframes": "traces/keyframes/session-03-*.png"
+    },
+    {
+      "session": "session-04",
+      "version": "v0.1",
+      "mode": "scripted-vs-ai",
+      "targetLabel": "high-intensity",
+      "actualLabel": null,
+      "status": "pending",
+      "construction": "scripted/keyboard-agent construction labelled in header mode",
+      "keyframes": "traces/keyframes/session-04-*.png"
+    },
+    {
+      "session": "session-05",
+      "version": "v0.1",
+      "mode": "keyboard-agent-vs-ai",
+      "targetLabel": "boundary",
+      "actualLabel": null,
+      "status": "pending",
+      "construction": "scripted/keyboard-agent construction labelled in header mode",
+      "keyframes": "traces/keyframes/session-05-*.png"
+    },
+    {
+      "session": "session-06",
+      "version": "v0.2",
+      "mode": "ai-vs-ai",
+      "targetLabel": "win",
+      "actualLabel": null,
+      "status": "pending",
+      "construction": "ai-vs-ai seed selection",
+      "keyframes": "traces/keyframes/session-06-*.png"
+    },
+    {
+      "session": "session-07",
+      "version": "v0.2",
+      "mode": "ai-vs-ai",
+      "targetLabel": "loss",
+      "actualLabel": null,
+      "status": "pending",
+      "construction": "ai-vs-ai seed selection",
+      "keyframes": "traces/keyframes/session-07-*.png"
+    },
+    {
+      "session": "session-08",
+      "version": "v0.2",
+      "mode": "scripted-vs-ai",
+      "targetLabel": "draw",
+      "actualLabel": null,
+      "status": "pending",
+      "construction": "scripted/keyboard-agent construction labelled in header mode",
+      "keyframes": "traces/keyframes/session-08-*.png"
+    },
+    {
+      "session": "session-09",
+      "version": "v0.2",
+      "mode": "scripted-vs-ai",
+      "targetLabel": "high-intensity",
+      "actualLabel": null,
+      "status": "pending",
+      "construction": "scripted/keyboard-agent construction labelled in header mode",
+      "keyframes": "traces/keyframes/session-09-*.png"
+    },
+    {
+      "session": "session-10",
+      "version": "v0.2",
+      "mode": "keyboard-agent-vs-ai",
+      "targetLabel": "boundary",
+      "actualLabel": null,
+      "status": "pending",
+      "construction": "scripted/keyboard-agent construction labelled in header mode",
+      "keyframes": "traces/keyframes/session-10-*.png"
+    },
+    {
+      "session": "session-11",
+      "version": "v0.3",
+      "mode": "ai-vs-ai",
+      "targetLabel": "win",
+      "actualLabel": null,
+      "status": "pending",
+      "construction": "ai-vs-ai seed selection",
+      "keyframes": "traces/keyframes/session-11-*.png"
+    },
+    {
+      "session": "session-12",
+      "version": "v0.3",
+      "mode": "ai-vs-ai",
+      "targetLabel": "loss",
+      "actualLabel": null,
+      "status": "pending",
+      "construction": "ai-vs-ai seed selection",
+      "keyframes": "traces/keyframes/session-12-*.png"
+    },
+    {
+      "session": "session-13",
+      "version": "v0.3",
+      "mode": "scripted-vs-ai",
+      "targetLabel": "draw",
+      "actualLabel": null,
+      "status": "pending",
+      "construction": "scripted/keyboard-agent construction labelled in header mode",
+      "keyframes": "traces/keyframes/session-13-*.png"
+    },
+    {
+      "session": "session-14",
+      "version": "v0.3",
+      "mode": "scripted-vs-ai",
+      "targetLabel": "high-intensity",
+      "actualLabel": null,
+      "status": "pending",
+      "construction": "scripted/keyboard-agent construction labelled in header mode",
+      "keyframes": "traces/keyframes/session-14-*.png"
+    },
+    {
+      "session": "session-15",
+      "version": "v0.3",
+      "mode": "keyboard-agent-vs-ai",
+      "targetLabel": "boundary",
+      "actualLabel": null,
+      "status": "pending",
+      "construction": "scripted/keyboard-agent construction labelled in header mode",
+      "keyframes": "traces/keyframes/session-15-*.png"
+    }
+  ],
+  "note": "targetLabel is the coverage slot to fill; actualLabel recorded after recording from result+review. Five labels covered per version."
+}

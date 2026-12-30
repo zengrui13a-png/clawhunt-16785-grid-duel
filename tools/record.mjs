@@ -1,0 +1,90 @@
+// Session recorder (Playwright recordVideo, real browser recording).
+// Usage: node tools/record.mjs <sessionId> <seed> <mode> <gameVersion> <gitCommit> [outDir]
+// Default outDir traces/ (formal). Smoke runs pass traces/smoke (gitignored)
+// and must never be presented as formal version history.
+// Writes <outDir>/<sessionId>.webm + .jsonl, decodes sync markers from the
+// video via tools/check-drift.mjs, extracts keyframes to
+// <outDir>/keyframes/<sessionId>-tick<tick>.png (start/mid/end neighbourhood).
+// Gate (check-drift): markers decoded, total+marker drift <=200ms, <=6MiB.
+import { chromium } from '@playwright/test';
+import { createServer } from 'node:http';
+import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { extname, join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const [sessionId, seedArg, mode, gameVersion, gitCommit, outArg] = process.argv.slice(2);
+if (!sessionId || !seedArg || !mode || !gameVersion || !gitCommit) {
+  console.error('usage: record.mjs <sessionId> <seed> <mode> <gameVersion> <gitCommit> [outDir]');
+  process.exit(2);
+}
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const outDir = join(root, outArg || 'traces');
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
+const server = createServer(async (req, res) => {
+  const rel = req.url.split('?')[0] === '/' ? 'game/index.html' : req.url.split('?')[0].replace(/^\//, '');
+  try {
+    const body = await readFile(join(root, rel));
+    res.writeHead(200, { 'content-type': types[extname(rel)] || 'application/octet-stream' }); res.end(body);
+  } catch { res.writeHead(404); res.end('not found'); }
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const port = server.address().port;
+await mkdir(join(outDir, 'raw'), { recursive: true });
+await mkdir(join(outDir, 'keyframes'), { recursive: true });
+const launchOpts = { args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] };
+if (process.env.CHROMIUM_PATH) launchOpts.executablePath = process.env.CHROMIUM_PATH;
+const browser = await chromium.launch(launchOpts);
+const context = await browser.newContext({
+  viewport: { width: 960, height: 540 },
+  recordVideo: { dir: join(outDir, 'raw'), size: { width: 960, height: 540 } },
+});
+const page = await context.newPage();
+const q = new URLSearchParams({ seed: seedArg, mode, session: sessionId, version: gameVersion, commit: gitCommit, autostart: '1' });
+await page.goto(`http://127.0.0.1:${port}/game/index.html?${q}`);
+if (mode === 'keyboard-agent-vs-ai') {
+  // Deterministic keyboard-agent: cycle arrow keys (agent, not a human).
+  const keys = ['ArrowRight', 'ArrowRight', 'ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowRight'];
+  let i = 0;
+  const timer = setInterval(async () => {
+    try {
+      await page.keyboard.up(keys[(i + keys.length - 1) % keys.length]);
+      await page.keyboard.down(keys[i % keys.length]); i++;
+    } catch { clearInterval(timer); }
+  }, 800);
+  page.once('close', () => clearInterval(timer));
+}
+await page.waitForFunction(() => window.__GRID_DUEL_DONE__ === true, null, { timeout: 120000 });
+await page.waitForTimeout(700);
+const trace = await page.evaluate(() => window.__GRID_DUEL__.trace);
+const videoPath = await page.video().path();
+await context.close(); await browser.close(); server.close();
+const webmPath = join(outDir, `${sessionId}.webm`);
+const jsonlPath = join(outDir, `${sessionId}.jsonl`);
+await rename(videoPath, webmPath);
+await writeFile(jsonlPath, trace.map(r => JSON.stringify(r)).join('\n') + '\n');
+// Drift + marker decode from real frames.
+const drift = spawnSync(process.execPath, [join(root, 'tools/check-drift.mjs'), webmPath, jsonlPath],
+  { encoding: 'utf8' });
+process.stdout.write(drift.stdout || ''); process.stderr.write(drift.stderr || '');
+let driftJson = null;
+try { driftJson = JSON.parse(drift.stdout); } catch { /* reported below */ }
+// Keyframes near start/mid/end (offset past the 400ms sync flash).
+const keyframes = [];
+if (driftJson && driftJson.checks.markersDecoded.pass) {
+  const syncs = trace.filter(r => r.type === 'sync');
+  const decoded = driftJson.checks.markersDecoded.decoded;
+  const spots = [decoded[0].videoMs + 1000, decoded[1].videoMs - 500,
+    decoded[2].videoMs - 1000].map(videoMs => ({
+      videoMs,
+      tick: Math.round((videoMs - decoded[0].videoMs) / 1000 * 60),
+    }));
+  for (const s of spots) {
+    const file = join(outDir, 'keyframes', `${sessionId}-tick${s.tick}.png`);
+    execFileSync('ffmpeg', ['-v', 'error', '-ss', String(Math.max(0, s.videoMs) / 1000),
+      '-i', webmPath, '-frames:v', '1', '-y', file]);
+    keyframes.push(file);
+  }
+}
+console.log(JSON.stringify({ ok: drift.status === 0, sessionId, seed: Number(seedArg), mode,
+  gameVersion, gitCommit, records: trace.length, webmPath, jsonlPath, keyframes }, null, 2));
+process.exit(drift.status === 0 ? 0 : 1);

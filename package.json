@@ -1,0 +1,20 @@
+{
+  "name": "grid-duel-16785",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Grid Duel playtest-review package (v0.1 prototype frozen; formal sessions pending release gate)",
+  "scripts": {
+    "verify:traces": "node tools/verify-traces.mjs",
+    "record": "node tools/record.mjs",
+    "check-drift": "node tools/check-drift.mjs",
+    "bug-replay": "node tools/bug-replay.mjs",
+    "freeze-stats": "node tools/freeze-stats.mjs v0.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "SEE LICENSE IN LICENSES.md"
+}

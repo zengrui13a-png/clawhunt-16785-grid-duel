@@ -1,0 +1,31 @@
+{
+  "gameVersion": "v0.1",
+  "status": "frozen-prototype",
+  "note": "v0.1 real prototype: no freeze-escape (deadlock bug present), swap pass-through, node double score. No behaviour switches.",
+  "board": "9x9",
+  "durationSec": 45,
+  "tickRate": 60,
+  "moveEveryTicks": 10,
+  "nodes": [
+    [
+      4,
+      1
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      4,
+      7
+    ]
+  ],
+  "nodeScore": 2,
+  "sessionsPlanned": 5,
+  "modesPerVersion": {
+    "ai-vs-ai": 2,
+    "scripted-vs-ai": 2,
+    "keyboard-agent-vs-ai": 1
+  },
+  "freezeEscape": "absent-in-v0.1-code"
+}

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Grid Duel v0.1 prototype</title>
+<style>body{margin:0;background:#111;color:#fff;font-family:system-ui}
+#sync{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+font-size:64px;font-weight:700;background:#000;z-index:9}
+canvas{display:block;margin:0 auto}</style></head>
+<body>
+<div id="sync"></div>
+<canvas id="game" width="960" height="540"></canvas>
+<script src="src/sim.js"></script>
+<script>
+'use strict';
+// Formal game page (skeleton): canvas rendering only; sim is authoritative. Sync markers are
+// full-screen flashes at match start / midpoint / end, mirrored in JSONL.
+const params = new URLSearchParams(location.search);
+const seed = Number(params.get('seed') || 42) >>> 0;
+const mode = params.get('mode') || 'ai-vs-ai';
+const sessionId = params.get('session') || 'session-01';
+const gameVersion = params.get('version') || 'v0.1';
+const gitCommit = params.get('commit') || 'uncommitted';
+const durationSec = Number(params.get('duration') || 45);
+const sim = GridDuelSim;
+const state = sim.createState(seed);
+const rng = sim.mulberry32(seed ^ 0x9e3779b9);
+const totalTicks = Math.round(durationSec * sim.TICK_RATE);
+const trace = [];
+let seq = 0, startPerf = null, aiInputs = [{dx:0,dy:0},{dx:0,dy:0}];
+function push(rec){ rec.seq = seq++; trace.push(rec); }
+push({type:'header',schemaVersion:1,sessionId,
+  gameVersion,gitCommit,configHash:params.get('configHash')||'v0.1-default',seed,
+  tickRate:sim.TICK_RATE,mode,
+  videoFile:sessionId+'.webm',videoOffsetMs:null,videoTailPaddingMs:600,
+  note:'Mode labelled honestly: keyboard-agent is an agent on keys, not a human.'});
+const MARKER_COLORS={'match-start':'#ffffff','midpoint':'#ff00ff','match-end':'#00ffff'};
+function marker(name){
+  const el=document.getElementById('sync');
+  el.textContent='SYNC '+name+' tick='+state.tick;
+  el.style.background=MARKER_COLORS[name]||'#000';
+  el.style.color='#000';
+  el.style.display='flex';
+  push({type:'sync',tick:state.tick,tMs:Math.round(state.tick*1000/sim.TICK_RATE),marker:name});
+  setTimeout(()=>{el.style.display='none';},400);
+}
+function draw(){
+  const c=document.getElementById('game'),g=c.getContext('2d');
+  g.fillStyle='#181828';g.fillRect(0,0,960,540);
+  const cell=52,ox=(960-cell*9)/2,oy=(540-cell*9)/2;
+  for(let y=0;y<9;y++)for(let x=0;x<9;x++){
+    const o=state.owner[y*9+x];
+    g.fillStyle=o===0?'#2b6cb0':o===1?'#c53030':'#2d3748';
+    g.fillRect(ox+x*cell+2,oy+y*cell+2,cell-4,cell-4);
+    if(sim.NODES.some(n=>n[0]===x&&n[1]===y)){
+      g.fillStyle='#ecc94b';g.beginPath();
+      g.arc(ox+x*cell+cell/2,oy+y*cell+cell/2,8,0,7);g.fill();
+    }
+  }
+  state.players.forEach((p,i)=>{
+    g.fillStyle=i===0?'#90cdf4':'#feb2b2';g.beginPath();
+    g.arc(ox+p.x*cell+cell/2,oy+p.y*cell+cell/2,16,0,7);g.fill();
+  });
+  const s=sim.score(state);
+  g.fillStyle='#fff';g.font='24px system-ui';
+  g.fillText('tick='+state.tick+' t='+Math.round(state.tick/sim.TICK_RATE)+'s  P1 '+s[0]+' : '+s[1]+' P2',24,36);
+}
+window.__GRID_DUEL__={state,trace,sim,
+  start(){ startPerf=performance.now(); marker('match-start'); requestAnimationFrame(frame); },
+  snapshot(){ return sim.snapshot(state); }};
+const keysHeld={};
+addEventListener('keydown',e=>{keysHeld[e.code]=true;});
+addEventListener('keyup',e=>{keysHeld[e.code]=false;});
+const SCRIPT=[{dx:1,dy:0},{dx:1,dy:0},{dx:0,dy:-1},{dx:1,dy:0},{dx:0,dy:1},{dx:1,dy:0},{dx:0,dy:1},{dx:-1,dy:0}];
+function playerInput(me){
+  if(mode==='scripted-vs-ai') return SCRIPT[Math.floor(state.tick/12)%SCRIPT.length];
+  if(mode==='keyboard-agent-vs-ai'){
+    if(keysHeld.ArrowRight) return {dx:1,dy:0};
+    if(keysHeld.ArrowLeft) return {dx:-1,dy:0};
+    if(keysHeld.ArrowDown) return {dx:0,dy:1};
+    if(keysHeld.ArrowUp) return {dx:0,dy:-1};
+    return {dx:0,dy:0};
+  }
+  return sim.aiInput(state,me,rng);
+}
+function stepTick(){
+  if(state.tick===Math.floor(totalTicks/2)) marker('midpoint');
+  if(state.tick%12===0){ aiInputs=[playerInput(0),sim.aiInput(state,1,rng)];
+    aiInputs.forEach((d,i)=>{ const a=d.dx>0?'right':d.dx<0?'left':d.dy>0?'down':d.dy<0?'up':'none';
+      push({type:'input',tick:state.tick,tMs:Math.round(state.tick*1000/sim.TICK_RATE),player:i,action:a}); }); }
+  const before=state.events.length;
+  sim.step(state,aiInputs);
+  for(let i=before;i<state.events.length;i++){
+    const e=state.events[i];
+    push({type:'event',tick:e.tick,tMs:Math.round(e.tick*1000/sim.TICK_RATE),event:e.event,player:e.player,cell:e.cell});
+  }
+  if(state.tick%60===0){
+    const s=sim.snapshot(state);
+    push({type:'snapshot',tick:s.tick,tMs:s.tMs,score:s.score,positions:s.positions});
+  }
+  if(state.tick>=totalTicks){
+    marker('match-end');
+    const s=sim.snapshot(state);
+    push({type:'result',tick:s.tick,tMs:s.tMs,winner:s.winner,score:s.score});
+    window.__GRID_DUEL_DONE__=true;
+  }
+}
+function frame(){
+  // Wall-clock accumulator: sim tick is authoritative for the trace;
+  // advance as many fixed 60Hz ticks as elapsed time requires so a
+  // throttled rAF (headless recording) cannot stretch match duration.
+  const target=Math.min(totalTicks,Math.floor((performance.now()-startPerf)*sim.TICK_RATE/1000));
+  let guard=0;
+  while(state.tick<target&&!window.__GRID_DUEL_DONE__&&guard++<600) stepTick();
+  draw();
+  if(!window.__GRID_DUEL_DONE__) requestAnimationFrame(frame);
+}
+draw();
+if(params.get('autostart')==='1') window.__GRID_DUEL__.start();
+</script></body></html>

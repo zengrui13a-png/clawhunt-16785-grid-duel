@@ -1,0 +1,70 @@
+{
+  "webm": "traces/smoke/smoke-01.webm",
+  "jsonl": "traces/smoke/smoke-01.jsonl",
+  "ffprobe": "ffprobe version 9.1 Copyright (c) 2007-2026 the FFmpeg developers",
+  "videoDurationMs": 46720,
+  "checks": {
+    "markersDecoded": {
+      "pass": true,
+      "decoded": [
+        {
+          "marker": "match-start",
+          "jsonlMs": 0,
+          "frame": 2,
+          "videoMs": 100
+        },
+        {
+          "marker": "midpoint",
+          "jsonlMs": 22500,
+          "frame": 452,
+          "videoMs": 22600
+        },
+        {
+          "marker": "match-end",
+          "jsonlMs": 45000,
+          "frame": 902,
+          "videoMs": 45100
+        }
+      ]
+    },
+    "totalDrift": {
+      "ms": 0,
+      "gate": 200,
+      "pass": true
+    },
+    "markers": {
+      "source": "decoded-from-webm-frames",
+      "items": [
+        {
+          "marker": "match-start",
+          "jsonlMs": 0,
+          "videoMs": 100,
+          "driftMs": 0
+        },
+        {
+          "marker": "midpoint",
+          "jsonlMs": 22500,
+          "videoMs": 22600,
+          "driftMs": 0
+        },
+        {
+          "marker": "match-end",
+          "jsonlMs": 45000,
+          "videoMs": 45100,
+          "driftMs": 0
+        }
+      ],
+      "pass": true
+    },
+    "size": {
+      "miB": 2.323,
+      "gateMiB": 6,
+      "pass": true
+    },
+    "resolution": {
+      "w": 960,
+      "h": 540,
+      "pass": true
+    }
+  }
+}
