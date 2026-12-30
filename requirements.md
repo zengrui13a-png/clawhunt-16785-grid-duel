@@ -30,7 +30,7 @@ LICENSES.md 名称版本上游 SPDX、授权覆盖 AI 训练评测改写再分�
 仓库交付写仓库地址与 commit。
 
 ## Finalised spec (as delivered)
-9x9, 45s, same-cell freeze, 3 nodes double score; 15 sessions 5/5/5 by
+9x9, 45s, same-cell freeze, 3 nodes (2x in v0.1, 3x from v0.2); 15 sessions 5/5/5 by
 version, per version 2 AI-AI + 2 scripted-AI + 1 keyboard-agent-AI
 (labelled honestly, not human); Bug >=3, recorded-version must reproduce /
 fixed-version must not, dual assertions in verify; video 960x540 WebM
