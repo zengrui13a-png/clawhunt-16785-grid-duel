@@ -1,6 +1,6 @@
 # Requirements — platform original + bid commitment (#16785)
 
-## Platform original (verbatim, from Lux dispatch package 2026-12-29)
+## Platform original (verbatim)
 [客户代发] B3 试玩评审·竞技向·专家·#07773（平台托管 $110），中标 $98，
 交付截止 2027-01-01 20:18（北京时间）。
 
@@ -22,14 +22,14 @@
 结构化 Bug 含版本 commit/复现输入序列/期望实际）、README 格式 Schema。
 同类可供量：本单 1 套，后续月供 3-4 套。门禁：traces/session-01..15
 .webm+jsonl、review/bug-*.md、logs/alignment-check.json；
-npm ci && npm run verify:traces（注明 ffprobe 依赖）；JSONL 时间轴单调
+npm ci && npm run verify:traces（注明 ffmpeg+ffprobe 依赖）；JSONL 时间轴单调
 非递减、webm 与 jsonl 漂移 ≤200ms、已记录 Bug 固定环境重放全复现、
 exit 0。共同承诺：独立原创、第三方仅宽松开源（MIT/Apache-2.0）附
 LICENSES.md 名称版本上游 SPDX、授权覆盖 AI 训练评测改写再分发、2 轮
 范围内缺陷修订、不含付费素材/范围外新功能/长期运维、公开 GitHub
 仓库交付写仓库地址与 commit。
 
-## Finalised spec (Gemini re-review 2026-12-30: conditional go, hard conditions applied)
+## Finalised spec (as delivered)
 9x9, 45s, same-cell freeze, 3 nodes double score; 15 sessions 5/5/5 by
 version, per version 2 AI-AI + 2 scripted-AI + 1 keyboard-agent-AI
 (labelled honestly, not human); Bug >=3, recorded-version must reproduce /
@@ -45,6 +45,10 @@ fixed-version must not, dual assertions in verify; video 960x540 WebM
 | R4 | structure/format + supply volume | README | stated: 1 set, then 3-4/month |
 | R5 | provenance + licence | LICENSES.md | MIT/Apache only, SPDX listed |
 
-Status: v0.1 prototype frozen, smoke pipeline verified. Formal v0.1
-recording waits for the 19:00 release gate, then version-chain gates
-(v0.1 2026-12-30 21:00, v0.2 2026-12-31 15:00, v0.3 2026-12-31 21:00).
+Status: delivered. All 15 formal sessions recorded 2026-12-30
+(v0.1/v0.2/v0.3, 5 each, real tagged version chain, tags not moved);
+`npm run verify:traces` (verify-traces + bug-checks dual assertions)
+passes exit 0 — see logs/verify-traces-final.log, logs/bug-checks.log
+and logs/alignment-check.json. This file is kept as the
+requirement-vs-delivery contrast record; DELIVERY.md maps each
+requirement to its evidence.

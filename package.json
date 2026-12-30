@@ -4,12 +4,14 @@
   "private": true,
   "description": "Grid Duel playtest-review package (v0.3: territory decay)",
   "scripts": {
-    "verify:traces": "node tools/verify-traces.mjs",
+    "verify:traces": "node tools/verify-traces.mjs && node tools/bug-checks.mjs",
     "record": "node tools/record.mjs",
     "check-drift": "node tools/check-drift.mjs",
     "bug-replay": "node tools/bug-replay.mjs",
     "freeze-stats": "node tools/freeze-stats.mjs v0.3",
-    "bug-checks": "node tools/bug-checks.mjs"
+    "bug-checks": "node tools/bug-checks.mjs",
+    "serve": "python3 -m http.server 8000",
+    "check:playcanvas": "node tools/check-playcanvas.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1"

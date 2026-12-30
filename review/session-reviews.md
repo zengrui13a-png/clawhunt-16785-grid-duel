@@ -9,7 +9,7 @@ Rubric: review/rubric.md, 0/1/2 per dimension with evidence refs.
 
 ### session-01 — ai-vs-ai, seed 3, target win, actual win, P1 48 : 36 P2
 Verdict: genuine comeback game; the strongest v0.1 session.
-Key moments: tick 600 score 18-38 (P2 snowballing); tick 1322 keyframe
+Key moments: tick 600 score 18-38 (P2 snowballing); tick 1323 keyframe (traces/keyframes/session-01-tick1323.png)
 33-45; tick 2100 44-40 (lead taken); 6 lead changes over snapshots,
 60 node captures split 31/29, 1 freeze event at tick 1270.
 Problems: freeze at tick 1270 has no on-screen indicator (JSONL event

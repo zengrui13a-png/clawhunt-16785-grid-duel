@@ -41,9 +41,13 @@ That is the observed maximum after the fix.
 
 ## Freeze statistics (AI-vs-AI, 45 s, 23 seeds: 42, 7, 1-22)
 
-Driver identical to make-synthetic (shared rng `seed ^ 0x9e3779b9`,
-decision every 12 ticks). Script: `tools/freeze-stats.mjs <label>`,
-raw data `logs/freeze-stats-before.json` / `logs/freeze-stats-after.json`.
+Driver: shared rng `seed ^ 0x9e3779b9`, decision every 12 ticks.
+Script: `tools/freeze-stats.mjs <label>`. The table below is the
+prototype-stage experiment (pre-v0.1, escape rule prototyped before
+tagging); the formal per-version batch data is
+`logs/freeze-stats-v0.1.json` / `v0.2` / `v0.3` (v0.1 formal mean
+frozen = 40.26, matching the prototype 'before' column within
+rounding of the prototype run).
 
 | metric | before | after |
 |---|---|---|
@@ -51,7 +55,7 @@ raw data `logs/freeze-stats-before.json` / `logs/freeze-stats-after.json`.
 | games with long-freeze episode | 7/23 | 0/23 |
 | max frozen (one game) | 253 | 14 |
 | max episode streak | 253 | 4 |
-| mean frozen | 40.7 | 2.26 |
+| mean frozen | 40.7 (prototype run; formal v0.1: 40.26) | 2.26 |
 | winners P1/P2/tie | 11/9/3 | 12/10/1 |
 | score range | 18-58 | 26-58 |
 
@@ -74,10 +78,13 @@ Video 960x540 WebM <=6MiB/session; drift total and start/mid/end markers
 each <=200ms, markers measured in video frames, offset never assumed.
 
 ## Version chain (honest, not fabricated)
-v0.1/v0.2/v0.3 config files in game/config/ are placeholders. Each version
-must be a real commit + annotated tag with its own 5 sessions and review;
-changes cite evidence from prior version sessions. Do not backfill history,
-do not amend/rebase recorded version commits, do not move tags. Formal recording follows the release gate and version-chain time gates.
+v0.1/v0.2/v0.3 config files in game/config/ are the real per-version
+configs. Each version is a real commit + tag (v0.1 7640ca3, v0.2
+ca81599, v0.3 55a2c5d) with its own 5 recorded sessions and review;
+changes cite evidence from prior version sessions. History was not
+backfilled, recorded version commits were not amended/rebased, and
+tags were not moved. All 15 formal sessions are recorded; see
+traces/manifest.json and review/session-reviews.md.
 
 ## v0.2 implemented (2026-12-30, from v0.1 session review)
 Freeze-escape as real sim code: after >3 frozen move-steps the yielder

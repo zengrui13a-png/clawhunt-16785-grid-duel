@@ -1,12 +1,15 @@
 // verify:traces — formal gate. Honest FAIL when formal sessions are missing.
-// Checks: (1) structure: 15 sessions session-01..15 webm+jsonl+markers,
+// Checks: (1) structure: 15 sessions session-01..15 webm+jsonl,
 // version/mode distribution; (2) JSONL schema + monotonic seq/tick/tMs;
 // (3) drift via check-drift logic (ffprobe, total + 3 markers <=200ms,
 // 960x540, <=6MiB); (4) replay: header seed+inputs reproduce result
 // score/winner for ai-vs-ai/scripted sessions with recorded inputs;
 // (5) review references: review/*.md session/tick/commit refs exist;
 // (6) manifest/keyframes present. Bug replay is cross-tag: tools/bug-replay.mjs.
-// Exit 0 only when every check passes. Requires ffprobe on PATH.
+// Exit 0 only when every check passes. Requires ffmpeg + ffprobe on
+// PATH (check-drift decodes marker frames with ffmpeg, probes with
+// ffprobe). `npm run verify:traces` then runs tools/bug-checks.mjs
+// (dual bug assertions across tags) chained in package.json.
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -22,17 +25,20 @@ function check(name, cond, detail='') {
   cond ? passes++ : failures++;
 }
 // ffprobe precheck (declared dependency); version recorded in alignment log.
-let ffprobeVersion = null;
+let ffprobeVersion = null, ffmpegVersion = null;
 try { ffprobeVersion = execFileSync('ffprobe', ['-version'], {encoding:'utf8'}).split('\n')[0]; } catch {}
-check('ffprobe available', !!ffprobeVersion, ffprobeVersion || 'ffprobe not on PATH');
-// manifest slot table: 15 slots, five labels covered per version.
+try { ffmpegVersion = execFileSync('ffmpeg', ['-version'], {encoding:'utf8'}).split('\n')[0]; } catch {}
+check('ffmpeg+ffprobe available', !!ffprobeVersion && !!ffmpegVersion,
+  [ffmpegVersion, ffprobeVersion].filter(Boolean).join(' | ') || 'ffmpeg/ffprobe not on PATH');
+// manifest slot table: 15 slots, five targetLabel slots per version
+// (targetLabel is the coverage slot; actualLabel may differ, see manifest).
 try {
   const manifest = JSON.parse(readFileSync(join(root,'traces/manifest.json'),'utf8'));
   const labels = ['win','loss','draw','high-intensity','boundary'];
   const ok = manifest.slots.length === 15 && [1,2,3].every(v =>
     labels.every(l => manifest.slots.some(s => s.version === `v0.${v}` && s.targetLabel === l)));
-  check('manifest 15 slots, five labels per version', ok, `${manifest.slots.length} slots`);
-} catch (e) { check('manifest 15 slots, five labels per version', false, e.message); }
+  check('manifest 15 slots, five targetLabel slots per version', ok, `${manifest.slots.length} slots`);
+} catch (e) { check('manifest 15 slots, five targetLabel slots per version', false, e.message); }
 // structure
 const expected = Array.from({length:15},(_,i)=>`session-${String(i+1).padStart(2,'0')}`);
 const missing = [];
@@ -58,6 +64,7 @@ function loadTaggedSim(tag) {
 }
 // per-session checks (only reached with formal sessions)
 const versions = {}, modes = {};
+const sessionDetails = [];
 for (const id of expected) {
   const lines = readFileSync(join(root,'traces',`${id}.jsonl`),'utf8').trim().split('\n');
   let recs; try { recs = lines.map(l=>JSON.parse(l)); } catch(e) { check(`${id} jsonl parses`, false, e.message); continue; }
@@ -77,12 +84,27 @@ for (const id of expected) {
   versions[header.gameVersion]=(versions[header.gameVersion]||0)+1;
   modes[header.mode]=(modes[header.mode]||0)+1;
   // drift
-  const markersPath = join(root,'traces',`${id}-markers.json`);
   const args = [join(root,'tools/check-drift.mjs'), join(root,'traces',`${id}.webm`), join(root,'traces',`${id}.jsonl`)];
-  if (existsSync(markersPath)) args.push(markersPath);
   const drift = spawnSync(process.execPath, args, {encoding:'utf8'});
   check(`${id} drift/size/resolution gate`, drift.status===0,
     `exit=${drift.status} (markers decoded from WebM frames by check-drift)`);
+  // Per-session alignment detail for logs/alignment-check.json, parsed
+  // from check-drift's measured output (decoded marker frames), never
+  // estimated here.
+  let driftDetail = null;
+  try { driftDetail = JSON.parse(drift.stdout); } catch {}
+  const markerItems = driftDetail?.checks?.markers?.items || null;
+  const detail = {
+    sessionId: id, version: header.gameVersion, mode: header.mode,
+    sizeBytes: statSync(join(root,'traces',`${id}.webm`)).size,
+    resolution: driftDetail ? `${driftDetail.checks.resolution.w}x${driftDetail.checks.resolution.h}` : null,
+    videoDurationMs: driftDetail?.videoDurationMs ?? null,
+    markers: markerItems, // [{marker,jsonlMs,videoMs,driftMs}] x3, relative to match-start
+    totalDriftMs: driftDetail?.checks?.totalDrift?.ms ?? null,
+    maxDriftMs: markerItems ? Math.max(...markerItems.map(m=>m.driftMs)) : null,
+    replayMatch: null,
+  };
+  sessionDetails.push(detail);
   const kfDir = join(root,'traces','keyframes');
   const kfs = existsSync(kfDir) ? readdirSync(kfDir).filter(f => f.startsWith(id+'-tick') && f.endsWith('.png')) : [];
   check(`${id} keyframes >=3`, kfs.length>=3, kfs.join(', ') || 'none');
@@ -90,7 +112,7 @@ for (const id of expected) {
   // version (cross-version code changes must not invalidate old traces).
   {
     const vsim = loadTaggedSim(header.gameVersion);
-    if (!vsim) { check(`${id} replay score/winner`, false, `tag ${header.gameVersion} sim unavailable (full clone required)`); }
+    if (!vsim) { detail.replayMatch = false; check(`${id} replay score/winner`, false, `tag ${header.gameVersion} sim unavailable (full clone required)`); }
     else {
       const dirs = { right:{dx:1,dy:0}, left:{dx:-1,dy:0}, down:{dx:0,dy:1}, up:{dx:0,dy:-1}, none:{dx:0,dy:0} };
       const byTick = new Map();
@@ -105,7 +127,8 @@ for (const id of expected) {
         vsim.step(state, ai);
       }
       const end = vsim.snapshot(state);
-      check(`${id} replay score/winner`, JSON.stringify(end.score)===JSON.stringify(result.score) && end.winner===result.winner,
+      detail.replayMatch = JSON.stringify(end.score)===JSON.stringify(result.score) && end.winner===result.winner;
+      check(`${id} replay score/winner`, detail.replayMatch,
         `replay=${end.score}/${end.winner} recorded=${result.score}/${result.winner} via tag ${header.gameVersion}`);
     }
   }
@@ -118,8 +141,11 @@ const reviewFiles = existsSync(reviewDir) ? readdirSync(reviewDir).filter(f=>f.e
 check('review files present', reviewFiles.length>0, reviewFiles.join(', '));
 mkdirSync(join(root,'logs'), {recursive:true});
 writeFileSync(join(root,'logs/alignment-check.json'), JSON.stringify({
-  generatedAt: new Date().toISOString(), ffprobe: ffprobeVersion,
+  generatedAt: new Date().toISOString(), ffmpeg: ffmpegVersion, ffprobe: ffprobeVersion,
   gate: 'total+marker drift <=200ms decoded from WebM frames, 960x540, <=6MiB',
-  passes, failures, versions, modes }, null, 2) + '\n');
+  note: 'per-session marker drift measured by tools/check-drift.mjs decoding the white/magenta/cyan sync flashes from the WebM frames (20fps, 50ms resolution), relative to match-start; replayMatch = recorded inputs replayed through the tagged sim reproduce result score/winner',
+  passes, failures, versions, modes,
+  maxDriftMs: sessionDetails.length ? Math.max(...sessionDetails.map(d=>d.maxDriftMs ?? -1)) : null,
+  sessions: sessionDetails }, null, 2) + '\n');
 console.log(`verify:traces ${failures===0?'PASS':'FAIL'} (${passes} pass, ${failures} fail)`);
 process.exit(failures===0?0:1);

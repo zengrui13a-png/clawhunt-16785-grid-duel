@@ -1,9 +1,9 @@
 
 > grid-duel-16785@0.3.0 verify:traces
-> node tools/verify-traces.mjs
+> node tools/verify-traces.mjs && node tools/bug-checks.mjs
 
-PASS ffprobe available — ffprobe version 9.1 Copyright (c) 2007-2026 the FFmpeg developers
-PASS manifest 15 slots, five labels per version — 15 slots
+PASS ffmpeg+ffprobe available — ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers | ffprobe version 9.1 Copyright (c) 2007-2026 the FFmpeg developers
+PASS manifest 15 slots, five targetLabel slots per version — 15 slots
 PASS 15 formal sessions present (webm+jsonl) — all present
 PASS session-01 schema header/result/sync x3 — header=header result=result sync=3
 PASS session-01 seq/tick/tMs monotonic
@@ -99,3 +99,10 @@ PASS version distribution 5/5/5 — {"v0.1":5,"v0.2":5,"v0.3":5}
 PASS mode distribution present — {"ai-vs-ai":6,"scripted-vs-ai":6,"keyboard-agent-vs-ai":3}
 PASS review files present — SCHEMA.md, balance-analysis.md, bug-001.md, bug-002.md, bug-003.md, bug-candidates.md, rubric.md, session-reviews.md
 verify:traces PASS (96 pass, 0 fail)
+PASS bug-001 v0.1 seed7 deadlock frozen=253 — frozen=253 score=18,18
+PASS bug-001 v0.2 seed7 no deadlock — frozen=0 maxStreak=0 score=34,53
+PASS bug-002 v0.1 swap passes through — {"positions":[[5,4],[4,4]],"frozen":0}
+PASS bug-002 v0.2 swap freezes — {"positions":[[4,4],[5,4]],"frozen":1}
+PASS bug-003 v0.1 scripted gap>=60 (seed119) — score=9,74
+PASS bug-003 v0.2 greedy gap<=20 (seed119) — score=49,37
+bug-checks PASS (6/6)

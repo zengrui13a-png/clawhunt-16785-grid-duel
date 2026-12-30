@@ -1,7 +1,10 @@
 // Headless check of the PlayCanvas offline entry (game/playcanvas.html):
 // local static server, zero console.error/pageerror/external requests,
-// sim state advances, screenshot non-black. Evidence:
+// sim state advances, screenshot non-black, and all three modes load
+// with key response (ai-vs-ai auto-play; vs-ai P1 KeyD moves right;
+// local P1 KeyD right + P2 ArrowLeft left). Evidence:
 // logs/playcanvas-check.json + logs/playcanvas-entry.png
+// Requires Chromium: npx playwright install chromium
 import { chromium } from '@playwright/test';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -22,61 +25,87 @@ const server = http.createServer((req, res) => {
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
-const url = `http://127.0.0.1:${port}/game/playcanvas.html?seed=42&mode=ai-vs-ai`;
 
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader'] });
-const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
-const consoleErrors = [], pageErrors = [], external = [], failed = [];
-page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()); });
-page.on('pageerror', e => pageErrors.push(String(e)));
-page.on('request', r => { if (!r.url().startsWith(`http://127.0.0.1:${port}/`)
-  && !r.url().startsWith('data:')) external.push(r.url()); });
-page.on('requestfailed', r => failed.push(r.url()));
 
-await page.goto(url, { waitUntil: 'load', timeout: 30000 });
-await page.waitForFunction(() => window.__GRID_DUEL_PC__ && window.__GRID_DUEL_PC__.state.tick > 5,
-  null, { timeout: 20000 });
-const before = await page.evaluate(() => window.__GRID_DUEL_PC__.snapshot());
-await page.waitForTimeout(3000);
-const after = await page.evaluate(() => window.__GRID_DUEL_PC__.snapshot());
-const pcVersion = await page.evaluate(() => window.__GRID_DUEL_PC__.pcVersion);
-const shot = path.join(root, 'logs/playcanvas-entry.png');
-await page.screenshot({ path: shot });
-// Non-black check: decode PNG pixels in-page via canvas.
-const shotStats = await page.evaluate(async () => {
-  const img = new Image();
-  await new Promise((res, rej) => { img.onload = res; img.onerror = rej;
-    img.src = '/logs/playcanvas-entry.png'; });
-  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-  const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-  const d = g.getImageData(0, 0, c.width, c.height).data;
-  let sum = 0, bright = 0, n = 0;
-  for (let i = 0; i < d.length; i += 16) {
-    const l = (d[i] + d[i + 1] + d[i + 2]) / 3; sum += l; if (l > 40) bright++; n++;
+async function runMode(mode, keys, { screenshot = false } = {}) {
+  const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+  const consoleErrors = [], pageErrors = [], external = [], failed = [];
+  page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+  page.on('pageerror', e => pageErrors.push(String(e)));
+  page.on('request', r => { if (!r.url().startsWith(`http://127.0.0.1:${port}/`)
+    && !r.url().startsWith('data:')) external.push(r.url()); });
+  page.on('requestfailed', r => failed.push(r.url()));
+  await page.goto(`http://127.0.0.1:${port}/game/playcanvas.html?seed=42&mode=${mode}`,
+    { waitUntil: 'load', timeout: 30000 });
+  await page.waitForFunction(() => window.__GRID_DUEL_PC__ && window.__GRID_DUEL_PC__.state.tick > 5,
+    null, { timeout: 20000 });
+  const pageMode = await page.evaluate(() => window.__GRID_DUEL_PC__.mode);
+  const before = await page.evaluate(() => window.__GRID_DUEL_PC__.snapshot());
+  for (const k of keys) await page.keyboard.down(k);
+  await page.waitForTimeout(keys.length ? 700 : 3000);
+  for (const k of keys) await page.keyboard.up(k);
+  const after = await page.evaluate(() => window.__GRID_DUEL_PC__.snapshot());
+  const pcVersion = await page.evaluate(() => window.__GRID_DUEL_PC__.pcVersion);
+  let shotStats = null;
+  if (screenshot) {
+    await page.screenshot({ path: path.join(root, 'logs/playcanvas-entry.png') });
+    shotStats = await page.evaluate(async () => {
+      const img = new Image();
+      await new Promise((res, rej) => { img.onload = res; img.onerror = rej;
+        img.src = '/logs/playcanvas-entry.png'; });
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      let sum = 0, bright = 0, n = 0;
+      for (let i = 0; i < d.length; i += 16) {
+        const l = (d[i] + d[i + 1] + d[i + 2]) / 3; sum += l; if (l > 40) bright++; n++;
+      }
+      return { width: img.width, height: img.height, meanLuma: +(sum / n).toFixed(2),
+        brightRatio: +(bright / n).toFixed(4) };
+    });
   }
-  return { width: img.width, height: img.height, meanLuma: +(sum / n).toFixed(2),
-    brightRatio: +(bright / n).toFixed(4) };
-});
-await browser.close();
-server.close();
+  await page.close();
+  return { mode, pageMode, keys, pcVersion, before, after,
+    consoleErrors, pageErrors, external, failed, shotStats };
+}
 
+// Spawns: P1 [0,4], P2 [8,4]. Holding KeyD must move P1 right (x up);
+// in local mode ArrowLeft must also move P2 left (x down).
+const modes = {
+  'ai-vs-ai': await runMode('ai-vs-ai', [], { screenshot: true }),
+  'vs-ai': await runMode('vs-ai', ['KeyD']),
+  'local': await runMode('local', ['KeyD', 'ArrowLeft']),
+};
+const ai = modes['ai-vs-ai'], vs = modes['vs-ai'], local = modes['local'];
+const allClean = m => m.consoleErrors.length === 0 && m.pageErrors.length === 0
+  && m.external.length === 0 && m.failed.length === 0 && m.pageMode === m.mode;
 const checks = {
-  pcVersion,
-  zeroConsoleErrors: consoleErrors.length === 0,
-  zeroPageErrors: pageErrors.length === 0,
-  zeroExternalRequests: external.length === 0,
-  zeroFailedRequests: failed.length === 0,
-  simAdvances: after.tick > before.tick + 60,
-  territoryClaimed: after.score[0] + after.score[1] > 0,
-  screenshotNonBlack: shotStats.meanLuma > 5 && shotStats.brightRatio > 0.05
+  pcVersion: ai.pcVersion,
+  zeroConsoleErrors: Object.values(modes).every(m => m.consoleErrors.length === 0),
+  zeroPageErrors: Object.values(modes).every(m => m.pageErrors.length === 0),
+  zeroExternalRequests: Object.values(modes).every(m => m.external.length === 0),
+  zeroFailedRequests: Object.values(modes).every(m => m.failed.length === 0),
+  simAdvances: ai.after.tick > ai.before.tick + 60,
+  territoryClaimed: ai.after.score[0] + ai.after.score[1] > 0,
+  screenshotNonBlack: ai.shotStats.meanLuma > 5 && ai.shotStats.brightRatio > 0.05,
+  vsAiLoadsClean: allClean(vs) && vs.after.tick > vs.before.tick,
+  vsAiKeyResponse: vs.after.positions[0][0] > vs.before.positions[0][0],
+  localLoadsClean: allClean(local) && local.after.tick > local.before.tick,
+  localKeyResponse: local.after.positions[0][0] > local.before.positions[0][0]
+    && local.after.positions[1][0] < local.before.positions[1][0],
 };
 const pass = Object.values(checks).every(v => v === true || typeof v === 'string');
-const evidence = { url: 'game/playcanvas.html?seed=42&mode=ai-vs-ai (local server)',
+const evidence = { url: 'game/playcanvas.html?seed=42&mode=<ai-vs-ai|vs-ai|local> (local server)',
   engine: 'PlayCanvas vendored vendor/playcanvas.min.js',
-  before, after, consoleErrors, pageErrors, external, failed,
-  screenshot: 'logs/playcanvas-entry.png', shotStats, checks, pass };
+  modes, screenshot: 'logs/playcanvas-entry.png', checks, pass };
 fs.writeFileSync(path.join(root, 'logs/playcanvas-check.json'),
   JSON.stringify(evidence, null, 2) + '\n');
-console.log(JSON.stringify({ pcVersion, beforeTick: before.tick, afterTick: after.tick,
-  score: after.score, consoleErrors, pageErrors, external, failed, shotStats, pass }, null, 2));
+console.log(JSON.stringify({ pcVersion: ai.pcVersion,
+  aiVsAi: { beforeTick: ai.before.tick, afterTick: ai.after.tick, score: ai.after.score },
+  vsAi: { keys: vs.keys, p1Before: vs.before.positions[0], p1After: vs.after.positions[0] },
+  local: { keys: local.keys, before: local.before.positions, after: local.after.positions },
+  shotStats: ai.shotStats, checks, pass }, null, 2));
+await browser.close();
+server.close();
 process.exit(pass ? 0 : 1);

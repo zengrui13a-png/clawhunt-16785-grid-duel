@@ -1,7 +1,11 @@
 # Traces schema
 
 One session = `traces/session-NN.webm` + `session-NN.jsonl` +
-`session-NN-markers.json` (measured sync-flash times in video).
+3 keyframes in `traces/keyframes/`. There are no per-session
+`session-NN-markers.json` files: measured sync-flash times (decoded
+from the WebM frames by `tools/check-drift.mjs`) are recorded per
+session in `logs/alignment-check.json` (`sessions[].markers`, written
+by `npm run verify:traces`) and in each `logs/record-session-NN.log`.
 15 sessions: 01-05 v0.1, 06-10 v0.2, 11-15 v0.3 (planned distribution;
 actual header gameVersion is authoritative). Per version: 2 ai-vs-ai,
 2 scripted-vs-ai, 1 keyboard-agent-vs-ai (agent on keys, NOT human).

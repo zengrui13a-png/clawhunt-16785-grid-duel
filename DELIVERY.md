@@ -6,8 +6,12 @@ v0.1 7640ca3, v0.2 ca81599, v0.3 55a2c5d. No behaviour switches,
 tags not moved, history not backfilled.
 
 Repository: <TO_FILL_AFTER_GITHUB_CREATE>
-Commit: <TO_FILL_AFTER_FREEZE>
-Version tags: v0.1 / v0.2 / v0.3 (local; pushed with repo creation)
+Commit: see the platform delivery text (final HEAD SHA is stated
+there, since a file cannot contain the SHA of the commit that
+contains itself)
+Version tags: v0.1 7640ca337bf364392d4526f26b112248bbe43395 /
+v0.2 ca815993a297e90c41d032044e6436d002a2bac1 /
+v0.3 55a2c5dd4d53c5f3dc6396c9e9af50d71f0b0022
 
 ## Acceptance mapping
 | Platform / bid requirement | Package evidence | Status |
@@ -16,9 +20,29 @@ Version tags: v0.1 / v0.2 / v0.3 (local; pushed with repo creation)
 | Runnable game, version history, design draft | game/src/sim.js, game/index.html, game/design/DESIGN.md, game/config/v0.1-v0.3.json, git tags | done |
 | PlayCanvas offline runnable, local 1v1 + rule AI (bid wording) | game/playcanvas.html + vendor/playcanvas.min.js 2.25.0 (MIT) rendering the same sim; modes ai-vs-ai/vs-ai/local; logs/playcanvas-check.json + playcanvas-entry.png | done as post-v0.3 packaging commit; traces were recorded from the canvas entry on the identical sim, history not backdated |
 | Traces aligned picture/input/result, 15 sessions 5/5/5 | traces/session-01..15.webm+jsonl, keyframes x45 | done; v0.1 draw/high slots honestly unfilled (bug-003), v0.2+v0.3 all five labels, overall coverage complete |
-| Drift total + start/mid/end markers each <=200ms | tools/check-drift.mjs visual decode, logs/record-session-*.log | done, all 15 pass (max marker drift 150 ms) |
+| Drift total + start/mid/end markers each <=200ms | tools/check-drift.mjs visual decode, logs/alignment-check.json per-session detail, logs/record-session-*.log | done, all 15 pass (max marker drift 150 ms) |
 | Review locatable to version/scene, Bug >=3 dual assertions | review/session-reviews.md, bug-001/002/003.md, tools/bug-checks.mjs 6/6, tools/bug-replay.mjs | done |
 | Supply volume stated | README: this order 1 set, follow-on 3-4 sets/month | done |
 | Provenance + licence, MIT/Apache only | LICENSES.md (PlayCanvas 2.25.0 MIT vendored + licence text; Playwright Apache-2.0 tooling; no paid assets) | done |
-| Verify gate exit 0 | npm run verify:traces (ffprobe required), logs/alignment-check.json | done, see logs/verify-traces-final.log |
-| Public repo + commit in delivery text | placeholders above | pending repo creation + owner review; not submitted yet |
+| Verify gate exit 0 | npm ci && npm run verify:traces (ffmpeg+ffprobe required; trace gate + bug-checks dual assertions chained) | done, logs/verify-traces-final.log + logs/bug-checks.log, exit 0 |
+| Public repo + commit in delivery text | repository placeholder above; commit stated in platform delivery text | pending repo creation (owner step) |
+
+## Reproduction
+Full `git clone` (tags required), Node >= 20, ffmpeg + ffprobe on
+PATH: `npm ci && npm run verify:traces` -> exit 0 (96 trace checks +
+6/6 bug dual assertions). Preview: `npm run serve`, open
+`http://localhost:8000/game/playcanvas.html?mode=vs-ai` (or
+`?mode=local` for local 1v1). Headless PlayCanvas evidence:
+`npx playwright install chromium && npm run check:playcanvas`.
+
+## Supply volume, licence, revisions
+This order: 1 set. Follow-on capacity: 3-4 sets/month of the same
+kind. Original work granted perpetually and royalty-free for AI
+model training and evaluation, rewriting/modification and
+redistribution per platform terms; third-party components
+(PlayCanvas 2.25.0 MIT, Playwright 1.66.1 Apache-2.0) remain under
+their original licences — see LICENSES.md, including the compliance
+statement (no real production data, valid credentials, personal
+information, or unauthorised third-party content; all data synthetic
+/ programmatically generated). Two rounds of in-scope defect
+revisions are included.

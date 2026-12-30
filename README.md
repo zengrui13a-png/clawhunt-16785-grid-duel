@@ -1,5 +1,19 @@
 # Grid Duel 领地争锋 — #16785 playtest-review package
 
+## One-command acceptance check
+Prerequisites: Node >= 20, `ffmpeg` + `ffprobe` on PATH (drift check
+decodes marker frames with ffmpeg and probes with ffprobe), full
+`git clone` (tags/history required for cross-tag replay; shallow
+clones and ZIP downloads do not work).
+
+| command | expected | gate it proves |
+|---|---|---|
+| `npm ci` | installs @playwright/test 1.66.1 (lockfile-pinned) | reproducible tooling |
+| `npm run verify:traces` | `verify:traces PASS (96 pass, 0 fail)` then `bug-checks PASS (6/6)`, exit 0 | JSONL monotonic, marker drift <=200ms, replay match, bug dual assertions |
+| `npm run serve` then open `http://localhost:8000/game/playcanvas.html?mode=vs-ai` | playable offline, zero network requests | PlayCanvas entry, local 1v1 (`?mode=local`) + rule AI |
+| `npx playwright install chromium && npm run check:playcanvas` | `pass: true`, all three modes | headless PlayCanvas evidence (Chromium download only needed for recording / this check) |
+| `node tools/bug-replay.mjs v0.1 7` | frozen=253, 18-18 | bug-001 reproduces on tagged v0.1 code |
+
 Status: complete 15-session set recorded 2026-12-30. Real version
 chain, no behaviour switches, tags not moved: v0.1 7640ca3 (prototype,
 deadlock bug real; draw/high-intensity slots honestly unfilled -
@@ -7,8 +21,9 @@ scripted baseline too weak, bug-003 evidence), v0.2 ca81599
 (freeze-escape, swap freeze, node triple, greedy baseline; all five
 labels), v0.3 55a2c5d (territory decay; all five labels). Overall
 five-label coverage complete. Smoke recording under `traces/smoke/`
-(gitignored) is NOT formal history. `npm run verify:traces` and
-`node tools/bug-checks.mjs` pass (see logs/).
+(gitignored) is NOT formal history. `npm run verify:traces` runs the
+trace gate and then the bug-checks dual assertions, exit 0
+(see logs/verify-traces-final.log, logs/bug-checks.log).
 
 ## Game and mechanism mapping (bid wording -> implemented rule)
 1v1 timed territory duel, 9x9, 45 s, 60 Hz fixed tick, local play vs
@@ -46,17 +61,20 @@ rule AI (same discrete input interface for human/script/keyboard-agent).
 - PlayCanvas offline entry: `game/playcanvas.html` renders the same
   authoritative sim (`game/src/sim.js`, unmodified) with the vendored
   PlayCanvas 2.25.0 engine (`vendor/playcanvas.min.js`, MIT, zero
-  network requests). Serve the package root locally and open
-  `game/playcanvas.html` — modes `?mode=ai-vs-ai` (default),
+  network requests). One-command preview: `npm run serve`
+  (python3 http.server on port 8000), then open
+  `http://localhost:8000/game/playcanvas.html` — modes `?mode=ai-vs-ai` (default),
   `?mode=vs-ai` (you are P1, WASD/arrows), `?mode=local` (P1 WASD,
   P2 arrows), `?seed=N`, R restarts. This entry is a packaging
   commit after v0.3: the 15 recorded sessions were captured from the
   canvas entry rendering the identical sim, and the v0.1-v0.3
   version history/tags are unchanged — the PlayCanvas layer is not
   backdated into that history. Headless evidence:
-  `node tools/check-playcanvas.mjs` -> `logs/playcanvas-check.json`
-  + `logs/playcanvas-entry.png` (zero console/page errors, zero
-  external requests, sim advances, screenshot non-black).
+  `npm run check:playcanvas` -> `logs/playcanvas-check.json`
+  + `logs/playcanvas-entry.png` (ai-vs-ai/vs-ai/local modes incl. key
+  response, zero console/page errors, zero external requests, sim
+  advances, screenshot non-black; needs
+  `npx playwright install chromium` once).
 - `traces/` — formal `session-01..15.webm/.jsonl`, `keyframes/*.png`,
   `manifest.json` 15-slot table (5/5/5 by version; win/loss/draw/
   high-intensity/boundary target label per version), `SCHEMA.md`.
@@ -67,7 +85,7 @@ rule AI (same discrete input interface for human/script/keyboard-agent).
   `check-drift.mjs` (visual marker decode), `verify-traces.mjs`,
   `bug-replay.mjs` (cross-tag replay via git archive to a temp dir,
   finally-cleaned; never in-place checkout), `freeze-stats.mjs`.
-- `logs/` — verification evidence incl. `alignment-check.json`.
+- `logs/` — verification evidence incl. per-session `alignment-check.json`; index in `logs/README.md`.
 
 ## Format
 15 sessions, 5 per version (v0.1/v0.2/v0.3); per version 2 AI-vs-AI +
@@ -87,7 +105,12 @@ Cross-tag bug replay needs tags and history: use a full
 not support it (`tools/bug-replay.mjs` says so explicitly).
 ```
 npm ci                  # @playwright/test 1.66.1 exact, package-lock pinned
-npm run verify:traces   # requires ffprobe on PATH; exit 0 only when all gates pass
+npm run verify:traces   # requires ffmpeg + ffprobe on PATH; runs trace
+                        # gate then bug-checks dual assertions; exit 0
+                        # only when all gates pass
+npm run serve           # preview at http://localhost:8000/game/playcanvas.html
+npx playwright install chromium   # once, only for recording / PlayCanvas check
+npm run check:playcanvas          # headless ai-vs-ai/vs-ai/local evidence
 node tools/bug-replay.mjs v0.1 7    # replay a tagged version headlessly
 node tools/freeze-stats.mjs v0.3
 node tools/bug-checks.mjs   # 3 bugs, dual assertions across tags

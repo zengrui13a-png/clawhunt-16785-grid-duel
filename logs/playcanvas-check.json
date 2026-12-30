@@ -1,67 +1,202 @@
 {
-  "url": "game/playcanvas.html?seed=42&mode=ai-vs-ai (local server)",
+  "url": "game/playcanvas.html?seed=42&mode=<ai-vs-ai|vs-ai|local> (local server)",
   "engine": "PlayCanvas vendored vendor/playcanvas.min.js",
-  "before": {
-    "tick": 31,
-    "tMs": 517,
-    "phase": "playing",
-    "score": [
-      4,
-      3
-    ],
-    "positions": [
-      [
-        1,
-        1
+  "modes": {
+    "ai-vs-ai": {
+      "mode": "ai-vs-ai",
+      "pageMode": "ai-vs-ai",
+      "keys": [],
+      "pcVersion": "2.25.0",
+      "before": {
+        "tick": 42,
+        "tMs": 700,
+        "phase": "playing",
+        "score": [
+          5,
+          4
+        ],
+        "positions": [
+          [
+            2,
+            1
+          ],
+          [
+            6,
+            3
+          ]
+        ],
+        "frozen": 0,
+        "freezeStreak": 0,
+        "maxFreezeStreak": 0,
+        "freezeEpisodes": 0,
+        "escapes": 0,
+        "winner": null
+      },
+      "after": {
+        "tick": 214,
+        "tMs": 3567,
+        "phase": "playing",
+        "score": [
+          19,
+          24
+        ],
+        "positions": [
+          [
+            4,
+            2
+          ],
+          [
+            7,
+            7
+          ]
+        ],
+        "frozen": 0,
+        "freezeStreak": 0,
+        "maxFreezeStreak": 0,
+        "freezeEpisodes": 0,
+        "escapes": 0,
+        "winner": null
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "external": [],
+      "failed": [],
+      "shotStats": {
+        "width": 960,
+        "height": 540,
+        "meanLuma": 31.51,
+        "brightRatio": 0.2259
+      }
+    },
+    "vs-ai": {
+      "mode": "vs-ai",
+      "pageMode": "vs-ai",
+      "keys": [
+        "KeyD"
       ],
-      [
-        7,
-        3
-      ]
-    ],
-    "frozen": 0,
-    "freezeStreak": 0,
-    "maxFreezeStreak": 0,
-    "freezeEpisodes": 0,
-    "escapes": 0,
-    "winner": null
-  },
-  "after": {
-    "tick": 212,
-    "tMs": 3533,
-    "phase": "playing",
-    "score": [
-      19,
-      24
-    ],
-    "positions": [
-      [
-        4,
-        2
+      "pcVersion": "2.25.0",
+      "before": {
+        "tick": 36,
+        "tMs": 600,
+        "phase": "playing",
+        "score": [
+          1,
+          4
+        ],
+        "positions": [
+          [
+            0,
+            4
+          ],
+          [
+            6,
+            2
+          ]
+        ],
+        "frozen": 0,
+        "freezeStreak": 0,
+        "maxFreezeStreak": 0,
+        "freezeEpisodes": 0,
+        "escapes": 0,
+        "winner": null
+      },
+      "after": {
+        "tick": 88,
+        "tMs": 1467,
+        "phase": "playing",
+        "score": [
+          7,
+          11
+        ],
+        "positions": [
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            0
+          ]
+        ],
+        "frozen": 0,
+        "freezeStreak": 0,
+        "maxFreezeStreak": 0,
+        "freezeEpisodes": 0,
+        "escapes": 0,
+        "winner": null
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "external": [],
+      "failed": [],
+      "shotStats": null
+    },
+    "local": {
+      "mode": "local",
+      "pageMode": "local",
+      "keys": [
+        "KeyD",
+        "ArrowLeft"
       ],
-      [
-        7,
-        7
-      ]
-    ],
-    "frozen": 0,
-    "freezeStreak": 0,
-    "maxFreezeStreak": 0,
-    "freezeEpisodes": 0,
-    "escapes": 0,
-    "winner": null
+      "pcVersion": "2.25.0",
+      "before": {
+        "tick": 41,
+        "tMs": 683,
+        "phase": "playing",
+        "score": [
+          1,
+          1
+        ],
+        "positions": [
+          [
+            0,
+            4
+          ],
+          [
+            8,
+            4
+          ]
+        ],
+        "frozen": 0,
+        "freezeStreak": 0,
+        "maxFreezeStreak": 0,
+        "freezeEpisodes": 0,
+        "escapes": 0,
+        "winner": null
+      },
+      "after": {
+        "tick": 101,
+        "tMs": 1683,
+        "phase": "playing",
+        "score": [
+          7,
+          4
+        ],
+        "positions": [
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            4
+          ]
+        ],
+        "frozen": 1,
+        "freezeStreak": 0,
+        "maxFreezeStreak": 1,
+        "freezeEpisodes": 1,
+        "escapes": 0,
+        "winner": null
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "external": [],
+      "failed": [],
+      "shotStats": null
+    }
   },
-  "consoleErrors": [],
-  "pageErrors": [],
-  "external": [],
-  "failed": [],
   "screenshot": "logs/playcanvas-entry.png",
-  "shotStats": {
-    "width": 960,
-    "height": 540,
-    "meanLuma": 31.22,
-    "brightRatio": 0.2259
-  },
   "checks": {
     "pcVersion": "2.25.0",
     "zeroConsoleErrors": true,
@@ -70,7 +205,11 @@
     "zeroFailedRequests": true,
     "simAdvances": true,
     "territoryClaimed": true,
-    "screenshotNonBlack": true
+    "screenshotNonBlack": true,
+    "vsAiLoadsClean": true,
+    "vsAiKeyResponse": true,
+    "localLoadsClean": true,
+    "localKeyResponse": true
   },
   "pass": true
 }

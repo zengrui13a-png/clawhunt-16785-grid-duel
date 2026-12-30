@@ -1,5 +1,13 @@
 # Licences and provenance
 
+Compliance statement: this package contains no real production data,
+no valid credentials, no personal or private information, and no
+third-party content that we are not authorised to deliver. All game
+data, traces and reviews are programmatically generated / synthetic
+(deterministic simulation, scripted and AI inputs, procedural
+graphics); the only third-party components are the permissively
+licensed open-source items listed below, with source and licence.
+
 Original work (design, code, procedural graphics, design documents):
 granted perpetually and royalty-free for AI model training and evaluation,
 rewriting/modification and redistribution per platform terms.
