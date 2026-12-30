@@ -101,7 +101,7 @@ This order: 1 set. Follow-on capacity: 3-4 sets/month of the same
 kind, reusing the sim/trace/verify pipeline.
 
 ## Verify (full clone required)
-Cross-tag bug replay needs tags and history: use a python3 for `npm run serve`, full
+Cross-tag bug replay needs tags and history: use a full
 `git clone` — `--depth 1` shallow clones and GitHub ZIP downloads do
 not support it (`tools/bug-replay.mjs` says so explicitly).
 ```
