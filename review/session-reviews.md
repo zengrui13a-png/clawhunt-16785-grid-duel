@@ -133,3 +133,45 @@ Remaining balance issue: territory churn dominates nodes even at
 triple score (splits 25/25, 27/28, 34/33, 34/33, 30/29 vs gaps
 11/11/0/1/7) and early leads lock (session-06) or evaporate
 (session-09). v0.3 action: territory decay.
+
+## v0.3 (commit 55a2c5dd4d53c5f3dc6396c9e9af50d71f0b0022, tag v0.3)
+Change from v0.2 review: territory decay 25 s unvisited -> neutral,
+expiring cells fade on screen. All five labels filled in-version.
+
+### session-11 — ai-vs-ai, seed 15, win, P1 48:38
+Comeback under decay: 35-42 at 600, 48-38 at 1350, 52-34 at 2100,
+settled 48-38; 8 lead changes. Early lead no longer locks.
+Rubric: readability 2 (decay fade), input 2, tension 2, fairness 2,
+AI 2, balance 2, stability 2 (drift 0/100/50, 2.324 MiB), locatability 2.
+### session-12 — ai-vs-ai, seed 2, loss, P1 34:46
+11 lead changes; P1 led 48-36 at 2100 then decay+churn flipped it
+to 34-46 — late swing is large; decay punishes overextension.
+Rubric: readability 2, input 2, tension 2, fairness 2, AI 2,
+balance 1 (final-10s swing 12+), stability 2 (drift 0/50/50,
+2.380 MiB), locatability 2.
+### session-13 — scripted-vs-ai, seed 145, DRAW, 42:42
+7 lead changes, 39-26 -> 46-37 -> 33-46 -> 42-42.
+Rubric: readability 2, input 2, tension 2, fairness 2, AI 2,
+balance 2, stability 2 (drift 0/100/100, 2.378 MiB), locatability 2.
+### session-14 — scripted-vs-ai, seed 57, high-intensity, P1 28:27
+12 lead changes, freeze contest 4 events + 1 escape, 34-29 ->
+32-49 -> 33-36 -> 28-27. Lowest-scoring session (decay bites both).
+Rubric: readability 2, input 2, tension 2, fairness 2, AI 2,
+balance 1 (score deflation), stability 2 (drift 0/100/50,
+2.371 MiB), locatability 2.
+### session-15 — keyboard-agent-vs-ai, seed 23, boundary, P1 33:43
+Edge probe clamped at x=8 (4/45 snapshots), then greedy keys:
+28-33 at 600, 35-42 at 2100, final 33-43. Attempt 1 stuck at the
+wall 1-85 (recorder omitted tick/ownerAge for v0.3 greedy, key
+driver died; log kept record-session-15-attempt1-keyboard-stuck.log),
+fixed and re-recorded same seed.
+Rubric: readability 2, input 1, tension 1, fairness 2, AI 2,
+balance 1, stability 2 (drift 0/50/0, 2.341 MiB), locatability 2.
+
+## v0.3 / package summary
+15 sessions: v0.1 win/loss/boundary + honest draw/high gap (bug-003
+evidence), v0.2 and v0.3 all five labels in-version; overall
+five-label coverage complete. Three bugs with dual assertions
+(bug-checks 6/6). Decay fixed early-lead lock (comebacks in
+11/13) at cost of late swings (12) and score deflation (14) —
+recorded as the next balance question, not hidden.

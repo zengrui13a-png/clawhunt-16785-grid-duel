@@ -1,0 +1,101 @@
+
+> grid-duel-16785@0.3.0 verify:traces
+> node tools/verify-traces.mjs
+
+PASS ffprobe available — ffprobe version 9.1 Copyright (c) 2007-2026 the FFmpeg developers
+PASS manifest 15 slots, five labels per version — 15 slots
+PASS 15 formal sessions present (webm+jsonl) — all present
+PASS session-01 schema header/result/sync x3 — header=header result=result sync=3
+PASS session-01 seq/tick/tMs monotonic
+PASS session-01 header fields — version=v0.1 mode=ai-vs-ai
+PASS session-01 drift/size/resolution gate — exit=0 (markers decoded from WebM frames by check-drift)
+PASS session-01 keyframes >=3 — session-01-tick1323.png, session-01-tick2640.png, session-01-tick60.png
+PASS session-01 replay score/winner — replay=48,36/0 recorded=48,36/0 via tag v0.1
+PASS session-02 schema header/result/sync x3 — header=header result=result sync=3
+PASS session-02 seq/tick/tMs monotonic
+PASS session-02 header fields — version=v0.1 mode=ai-vs-ai
+PASS session-02 drift/size/resolution gate — exit=0 (markers decoded from WebM frames by check-drift)
+PASS session-02 keyframes >=3 — session-02-tick1326.png, session-02-tick2643.png, session-02-tick60.png
+PASS session-02 replay score/winner — replay=32,52/1 recorded=32,52/1 via tag v0.1
+PASS session-03 schema header/result/sync x3 — header=header result=result sync=3
+PASS session-03 seq/tick/tMs monotonic
+PASS session-03 header fields — version=v0.1 mode=scripted-vs-ai
+PASS session-03 drift/size/resolution gate — exit=0 (markers decoded from WebM frames by check-drift)
+PASS session-03 keyframes >=3 — session-03-tick1326.png, session-03-tick2643.png, session-03-tick60.png
+PASS session-03 replay score/winner — replay=9,74/1 recorded=9,74/1 via tag v0.1
+PASS session-04 schema header/result/sync x3 — header=header result=result sync=3
+PASS session-04 seq/tick/tMs monotonic
+PASS session-04 header fields — version=v0.1 mode=scripted-vs-ai
+PASS session-04 drift/size/resolution gate — exit=0 (markers decoded from WebM frames by check-drift)
+PASS session-04 keyframes >=3 — session-04-tick1323.png, session-04-tick2643.png, session-04-tick60.png
+PASS session-04 replay score/winner — replay=4,80/1 recorded=4,80/1 via tag v0.1
+PASS session-05 schema header/result/sync x3 — header=header result=result sync=3
+PASS session-05 seq/tick/tMs monotonic
+PASS session-05 header fields — version=v0.1 mode=keyboard-agent-vs-ai
+PASS session-05 drift/size/resolution gate — exit=0 (markers decoded from WebM frames by check-drift)
+PASS session-05 keyframes >=3 — session-05-tick1326.png, session-05-tick2643.png, session-05-tick60.png
+PASS session-05 replay score/winner — replay=7,77/1 recorded=7,77/1 via tag v0.1
+PASS session-06 schema header/result/sync x3 — header=header result=result sync=3
+PASS session-06 seq/tick/tMs monotonic
+PASS session-06 header fields — version=v0.2 mode=ai-vs-ai
+PASS session-06 drift/size/resolution gate — exit=0 (markers decoded from WebM frames by check-drift)
+PASS session-06 keyframes >=3 — session-06-tick1326.png, session-06-tick2643.png, session-06-tick60.png
+PASS session-06 replay score/winner — replay=49,38/0 recorded=49,38/0 via tag v0.2
+PASS session-07 schema header/result/sync x3 — header=header result=result sync=3
+PASS session-07 seq/tick/tMs monotonic
+PASS session-07 header fields — version=v0.2 mode=ai-vs-ai
+PASS session-07 drift/size/resolution gate — exit=0 (markers decoded from WebM frames by check-drift)
+PASS session-07 keyframes >=3 — session-07-tick1329.png, session-07-tick2643.png, session-07-tick60.png
+PASS session-07 replay score/winner — replay=38,49/1 recorded=38,49/1 via tag v0.2
+PASS session-08 schema header/result/sync x3 — header=header result=result sync=3
+PASS session-08 seq/tick/tMs monotonic
+PASS session-08 header fields — version=v0.2 mode=scripted-vs-ai
+PASS session-08 drift/size/resolution gate — exit=0 (markers decoded from WebM frames by check-drift)
+PASS session-08 keyframes >=3 — session-08-tick1329.png, session-08-tick2649.png, session-08-tick60.png
+PASS session-08 replay score/winner — replay=41,41/-1 recorded=41,41/-1 via tag v0.2
+PASS session-09 schema header/result/sync x3 — header=header result=result sync=3
+PASS session-09 seq/tick/tMs monotonic
+PASS session-09 header fields — version=v0.2 mode=scripted-vs-ai
+PASS session-09 drift/size/resolution gate — exit=0 (markers decoded from WebM frames by check-drift)
+PASS session-09 keyframes >=3 — session-09-tick1329.png, session-09-tick2643.png, session-09-tick60.png
+PASS session-09 replay score/winner — replay=44,43/0 recorded=44,43/0 via tag v0.2
+PASS session-10 schema header/result/sync x3 — header=header result=result sync=3
+PASS session-10 seq/tick/tMs monotonic
+PASS session-10 header fields — version=v0.2 mode=keyboard-agent-vs-ai
+PASS session-10 drift/size/resolution gate — exit=0 (markers decoded from WebM frames by check-drift)
+PASS session-10 keyframes >=3 — session-10-tick1323.png, session-10-tick2646.png, session-10-tick60.png
+PASS session-10 replay score/winner — replay=37,44/1 recorded=37,44/1 via tag v0.2
+PASS session-11 schema header/result/sync x3 — header=header result=result sync=3
+PASS session-11 seq/tick/tMs monotonic
+PASS session-11 header fields — version=v0.3 mode=ai-vs-ai
+PASS session-11 drift/size/resolution gate — exit=0 (markers decoded from WebM frames by check-drift)
+PASS session-11 keyframes >=3 — session-11-tick1326.png, session-11-tick2643.png, session-11-tick60.png
+PASS session-11 replay score/winner — replay=48,38/0 recorded=48,38/0 via tag v0.3
+PASS session-12 schema header/result/sync x3 — header=header result=result sync=3
+PASS session-12 seq/tick/tMs monotonic
+PASS session-12 header fields — version=v0.3 mode=ai-vs-ai
+PASS session-12 drift/size/resolution gate — exit=0 (markers decoded from WebM frames by check-drift)
+PASS session-12 keyframes >=3 — session-12-tick1323.png, session-12-tick2643.png, session-12-tick60.png
+PASS session-12 replay score/winner — replay=34,46/1 recorded=34,46/1 via tag v0.3
+PASS session-13 schema header/result/sync x3 — header=header result=result sync=3
+PASS session-13 seq/tick/tMs monotonic
+PASS session-13 header fields — version=v0.3 mode=scripted-vs-ai
+PASS session-13 drift/size/resolution gate — exit=0 (markers decoded from WebM frames by check-drift)
+PASS session-13 keyframes >=3 — session-13-tick1326.png, session-13-tick2646.png, session-13-tick60.png
+PASS session-13 replay score/winner — replay=42,42/-1 recorded=42,42/-1 via tag v0.3
+PASS session-14 schema header/result/sync x3 — header=header result=result sync=3
+PASS session-14 seq/tick/tMs monotonic
+PASS session-14 header fields — version=v0.3 mode=scripted-vs-ai
+PASS session-14 drift/size/resolution gate — exit=0 (markers decoded from WebM frames by check-drift)
+PASS session-14 keyframes >=3 — session-14-tick1326.png, session-14-tick2643.png, session-14-tick60.png
+PASS session-14 replay score/winner — replay=28,27/0 recorded=28,27/0 via tag v0.3
+PASS session-15 schema header/result/sync x3 — header=header result=result sync=3
+PASS session-15 seq/tick/tMs monotonic
+PASS session-15 header fields — version=v0.3 mode=keyboard-agent-vs-ai
+PASS session-15 drift/size/resolution gate — exit=0 (markers decoded from WebM frames by check-drift)
+PASS session-15 keyframes >=3 — session-15-tick1323.png, session-15-tick2640.png, session-15-tick60.png
+PASS session-15 replay score/winner — replay=33,43/1 recorded=33,43/1 via tag v0.3
+PASS version distribution 5/5/5 — {"v0.1":5,"v0.2":5,"v0.3":5}
+PASS mode distribution present — {"ai-vs-ai":6,"scripted-vs-ai":6,"keyboard-agent-vs-ai":3}
+PASS review files present — SCHEMA.md, balance-analysis.md, bug-001.md, bug-002.md, bug-003.md, bug-candidates.md, rubric.md, session-reviews.md
+verify:traces PASS (96 pass, 0 fail)

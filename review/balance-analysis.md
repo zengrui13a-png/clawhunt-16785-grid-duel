@@ -23,8 +23,6 @@ not win-rate proof. Batch simulation is the quantitative leg.
 - Boundary clamping works (session-05): edge-hugging agent stays
   in bounds, no crash, scoring continues.
 
-## Pending
-v0.3 sessions (5) + batch before cross-version balance claim.
 
 ## v0.2 (commit ca81599, 5 recorded + 23-seed batch + 500-seed AI sweep)
 - Deadlock eliminated: batch deadlock 0/23, long episodes 0/23,
@@ -39,3 +37,14 @@ v0.3 sessions (5) + batch before cross-version balance claim.
   Early territory locks games (session-06 43-21 at 10 s, wire-to-wire)
   or churns violently (session-09 45-27 -> 38-47 -> 44-43).
   v0.3: territory decay (claims expire unless revisited).
+
+## v0.3 (commit 55a2c5d, 5 recorded + batch)
+- Batch deadlock still 0/23, mean frozen 0.26; 500-seed AI sweep
+  mean margin +0.17, P1 wins 258/500, ties 11 — no side bias.
+- Decay works against early lock: session-11 comeback 35-42->48-38,
+  session-13 draw after 33-46 deficit. Costs: session-12 final-10s
+  flip 48-36->34-46, session-14 deflated 28-27. Next tuning knob if
+  continued: decay 25 s -> 30 s, not changed inside this package.
+- Cross-version: scripted gap 65-76 (v0.1) -> draw/high constructible
+  (v0.2/v0.3); deadlock 4/23 -> 0/23; node triple alone did not make
+  nodes decisive (capture splits near-even in 13/15 sessions).

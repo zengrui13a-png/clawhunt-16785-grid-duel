@@ -1,13 +1,14 @@
 # Grid Duel 领地争锋 — #16785 playtest-review package
 
-Status: v0.1 prototype tagged (7640ca3, real first version, no
-behaviour switches); formal v0.1 sessions session-01..05 recorded
-2026-12-30 with drift gate passed per session (see
-review/session-reviews.md; draw/high-intensity target slots honestly
-unfilled in v0.1 - scripted baseline too weak, see traces/manifest.json
-note). A smoke recording under `traces/smoke/` (gitignored) is NOT
-formal version history. `verify:traces` honestly FAILs until the
-v0.2/v0.3 sessions (10) exist.
+Status: complete 15-session set recorded 2026-12-30. Real version
+chain, no behaviour switches, tags not moved: v0.1 7640ca3 (prototype,
+deadlock bug real; draw/high-intensity slots honestly unfilled -
+scripted baseline too weak, bug-003 evidence), v0.2 ca81599
+(freeze-escape, swap freeze, node triple, greedy baseline; all five
+labels), v0.3 55a2c5d (territory decay; all five labels). Overall
+five-label coverage complete. Smoke recording under `traces/smoke/`
+(gitignored) is NOT formal history. `npm run verify:traces` and
+`node tools/bug-checks.mjs` pass (see logs/).
 
 ## Game and mechanism mapping (bid wording -> implemented rule)
 1v1 timed territory duel, 9x9, 45 s, 60 Hz fixed tick, local play vs
@@ -15,7 +16,7 @@ rule AI (same discrete input interface for human/script/keyboard-agent).
 - 帧窗口抢点 (frame-window point grab): both players moving into the
   same cell on the same move tick freeze both (same-cell freeze);
   contesting a node cell is decided inside that tick window.
-- 资源雪球 (resource snowball): 3 symmetric nodes score double;
+- 资源雪球 (resource snowball): 3 symmetric nodes score double in v0.1, triple from v0.2;
   captured territory keeps scoring every snapshot, so early node +
   territory leads compound.
 - 反制链 (counter chain): freezing a node rush, stealing nodes back,
@@ -35,10 +36,9 @@ rule AI (same discrete input interface for human/script/keyboard-agent).
   This is a bounded sync error, not literal zero frame offset.
 
 ## Layout
-- `game/` — v0.1 sim+AI (`src/sim.js` UMD pure logic, zero switches),
-  `index.html` canvas + sync markers + tick overlay, `design/DESIGN.md`,
-  `config/v0.1.json` frozen; v0.2/v0.3 configs are placeholders until
-  those versions really exist.
+- `game/` — sim+AI (`src/sim.js` UMD pure logic, zero switches),
+  `index.html` canvas + sync markers + tick overlay + freeze/decay
+  indicators, `design/DESIGN.md`, `config/v0.1|v0.2|v0.3.json`.
 - `traces/` — formal `session-01..15.webm/.jsonl`, `keyframes/*.png`,
   `manifest.json` 15-slot table (5/5/5 by version; win/loss/draw/
   high-intensity/boundary target label per version), `SCHEMA.md`.
@@ -71,7 +71,8 @@ not support it (`tools/bug-replay.mjs` says so explicitly).
 npm ci                  # @playwright/test 1.66.1 exact, package-lock pinned
 npm run verify:traces   # requires ffprobe on PATH; exit 0 only when all gates pass
 node tools/bug-replay.mjs v0.1 7    # replay a tagged version headlessly
-node tools/freeze-stats.mjs v0.1
+node tools/freeze-stats.mjs v0.3
+node tools/bug-checks.mjs   # 3 bugs, dual assertions across tags
 ```
 
 ## Licence / provenance

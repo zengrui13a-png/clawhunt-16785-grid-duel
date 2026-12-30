@@ -55,8 +55,10 @@ if (mode === 'keyboard-agent-vs-ai') {
       let want = 'ArrowRight';
       if (Date.now() - t0 > 4000) {
         const st = await page.evaluate(() => ({
+          tick: window.__GRID_DUEL__.state.tick,
           players: window.__GRID_DUEL__.state.players,
-          owner: window.__GRID_DUEL__.state.owner }));
+          owner: window.__GRID_DUEL__.state.owner,
+          ownerAge: window.__GRID_DUEL__.state.ownerAge }));
         const d = simKb.scriptedInput(st, 0);
         want = d.dx > 0 ? 'ArrowRight' : d.dx < 0 ? 'ArrowLeft'
           : d.dy > 0 ? 'ArrowDown' : d.dy < 0 ? 'ArrowUp' : null;
