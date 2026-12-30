@@ -5,7 +5,7 @@ Playwright recordVideo 960x540), real version chain with tags:
 v0.1 7640ca3, v0.2 ca81599, v0.3 55a2c5d. No behaviour switches,
 tags not moved, history not backfilled.
 
-Repository: <TO_FILL_AFTER_GITHUB_CREATE>
+Repository: https://github.com/zengrui13a-png/clawhunt-16785-grid-duel
 Commit: see the platform delivery text (final HEAD SHA is stated
 there, since a file cannot contain the SHA of the commit that
 contains itself)
@@ -25,7 +25,7 @@ v0.3 55a2c5dd4d53c5f3dc6396c9e9af50d71f0b0022
 | Supply volume stated | README: this order 1 set, follow-on 3-4 sets/month | done |
 | Provenance + licence, MIT/Apache only | LICENSES.md (PlayCanvas 2.25.0 MIT vendored + licence text; Playwright Apache-2.0 tooling; no paid assets) | done |
 | Verify gate exit 0 | npm ci && npm run verify:traces (ffmpeg+ffprobe required; trace + config/vendor SHA-256 + review refs/SHAs + playcanvas-demo equivalence + bug-checks dual assertions chained) | done, logs/verify-traces-final.log (106/106) + logs/bug-checks.log (6/6), exit 0 |
-| Public repo + commit in delivery text | repository placeholder above; commit stated in platform delivery text | pending repo creation (owner step) |
+| Public repo + commit in delivery text | https://github.com/zengrui13a-png/clawhunt-16785-grid-duel; commit stated in platform delivery text | done |
 
 ## Reproduction
 Full `git clone` (tags required), Node >= 20, ffmpeg + ffprobe on
