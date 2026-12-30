@@ -74,7 +74,7 @@ if (recordMode) {
 var keys = {};
 addEventListener('keydown', function (e) {
   keys[e.code] = true;
-  if (e.code === 'KeyR') restart();
+  if (e.code === 'KeyR' && !recordMode) restart();
   if (e.code.indexOf('Arrow') === 0) e.preventDefault();
 });
 addEventListener('keyup', function (e) { keys[e.code] = false; });
@@ -102,6 +102,8 @@ function restart() {
   state = sim.createState(seed);
   rng = sim.mulberry32(seed ^ 0x9e3779b9);
   aiInputs = [{ dx: 0, dy: 0 }, { dx: 0, dy: 0 }];
+  keys = {};
+  accumulator = 0;
   window.__GRID_DUEL_PC__.state = state;
 }
 
