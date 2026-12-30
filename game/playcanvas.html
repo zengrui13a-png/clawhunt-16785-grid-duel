@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Grid Duel — PlayCanvas offline entry</title>
+<link rel="icon" href="data:,">
+<style>html,body{margin:0;height:100%;background:#0b0e1a;color:#fff;
+font-family:system-ui,sans-serif;overflow:hidden}
+#game-canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;top:0;left:0;right:0;padding:10px 16px;pointer-events:none;
+font-size:18px;text-shadow:0 1px 3px #000}
+#hud .sub{font-size:13px;opacity:.85}
+#freeze{color:#f6e05e;font-weight:700}</style></head>
+<body>
+<canvas id="game-canvas"></canvas>
+<div id="hud"><div id="score">Grid Duel</div>
+<div class="sub" id="help"></div><div id="freeze"></div></div>
+<script src="../vendor/playcanvas.min.js"></script>
+<script src="src/sim.js"></script>
+<script>
+'use strict';
+/*
+ * PlayCanvas offline runtime layer (packaging commit after v0.3).
+ * Renders the exact same authoritative sim as the recorded traces
+ * (game/src/sim.js, unmodified); this file is presentation + input
+ * only. The 15 recorded sessions were captured from the canvas entry
+ * (game/index.html) rendering the same sim — see README.
+ *
+ * Modes (?mode=): ai-vs-ai (default, auto-play), vs-ai (you are P1,
+ * WASD or arrows), local (P1 WASD, P2 arrows, same keyboard).
+ * ?seed=N sets the match seed. R restarts with the same seed.
+ * Fully offline: engine is the vendored ../vendor/playcanvas.min.js
+ * (PlayCanvas 2.25.0, MIT), no network requests.
+ */
+var params = new URLSearchParams(location.search);
+var seed = Number(params.get('seed') || 42) >>> 0;
+var mode = params.get('mode') || 'ai-vs-ai';
+var sim = window.GridDuelSim;
+var state = sim.createState(seed);
+var rng = sim.mulberry32(seed ^ 0x9e3779b9);
+var aiInputs = [{ dx: 0, dy: 0 }, { dx: 0, dy: 0 }];
+var keys = {};
+addEventListener('keydown', function (e) {
+  keys[e.code] = true;
+  if (e.code === 'KeyR') restart();
+  if (e.code.indexOf('Arrow') === 0) e.preventDefault();
+});
+addEventListener('keyup', function (e) { keys[e.code] = false; });
+
+function humanInput(codes) {
+  if (keys[codes[0]]) return { dx: 1, dy: 0 };
+  if (keys[codes[1]]) return { dx: -1, dy: 0 };
+  if (keys[codes[2]]) return { dx: 0, dy: 1 };
+  if (keys[codes[3]]) return { dx: 0, dy: -1 };
+  return { dx: 0, dy: 0 };
+}
+var WASD = ['KeyD', 'KeyA', 'KeyS', 'KeyW'];
+var ARROWS = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'];
+function playerInput(me) {
+  if (mode === 'local') return humanInput(me === 0 ? WASD : ARROWS);
+  if (mode === 'vs-ai' && me === 0) {
+    var h = humanInput(WASD);
+    return (h.dx || h.dy) ? h : humanInput(ARROWS);
+  }
+  return sim.aiInput(state, me, rng);
+}
+function restart() {
+  state = sim.createState(seed);
+  rng = sim.mulberry32(seed ^ 0x9e3779b9);
+  aiInputs = [{ dx: 0, dy: 0 }, { dx: 0, dy: 0 }];
+  window.__GRID_DUEL_PC__.state = state;
+}
+
+/* ---------------- PlayCanvas scene (read-only snapshot) ---------------- */
+var canvas = document.getElementById('game-canvas');
+var app = new pc.Application(canvas);
+app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW);
+app.setCanvasResolution(pc.RESOLUTION_AUTO);
+app.scene.ambientLight = new pc.Color(0.4, 0.42, 0.55);
+
+var camera = new pc.Entity('camera');
+camera.addComponent('camera', { clearColor: new pc.Color(0.04, 0.05, 0.1) });
+camera.setPosition(0, 13.5, 8.5);
+camera.lookAt(0, 0, 0.4);
+app.root.addChild(camera);
+
+var light = new pc.Entity('light');
+light.addComponent('light', { type: 'directional', intensity: 1.2 });
+light.setEulerAngles(50, 30, 0);
+app.root.addChild(light);
+
+function material(r, g, b, emissive) {
+  var m = new pc.StandardMaterial();
+  m.diffuse = new pc.Color(r, g, b);
+  m.emissive = new pc.Color(r, g, b);
+  m.emissiveIntensity = emissive;
+  m.update();
+  return m;
+}
+var MAT = {
+  neutral: material(0.16, 0.19, 0.27, 0.08),
+  p0: material(0.13, 0.38, 0.72, 0.3),
+  p1: material(0.72, 0.16, 0.16, 0.3),
+  p0Old: material(0.35, 0.55, 0.85, 0.18), // expiring territory
+  p1Old: material(0.85, 0.4, 0.4, 0.18),
+  node: material(0.93, 0.79, 0.29, 0.75),
+  player0: material(0.56, 0.8, 0.96, 0.7),
+  player1: material(0.99, 0.74, 0.74, 0.7)
+};
+function cellPos(x, y) { return [x - 4, y - 4]; } // board coords -> world x/z
+
+var tiles = [];
+for (var ty = 0; ty < 9; ty++) for (var tx = 0; tx < 9; tx++) {
+  var tile = new pc.Entity('tile-' + tx + '-' + ty);
+  tile.addComponent('render', { type: 'box' });
+  tile.render.material = MAT.neutral;
+  var tp = cellPos(tx, ty);
+  tile.setPosition(tp[0], -0.15, tp[1]);
+  tile.setLocalScale(0.92, 0.3, 0.92);
+  app.root.addChild(tile);
+  tiles.push(tile);
+}
+sim.NODES.forEach(function (n, i) {
+  var e = new pc.Entity('node-' + i);
+  e.addComponent('render', { type: 'cylinder' });
+  e.render.material = MAT.node;
+  var p = cellPos(n[0], n[1]);
+  e.setPosition(p[0], 0.12, p[1]);
+  e.setLocalScale(0.42, 0.24, 0.42);
+  app.root.addChild(e);
+});
+var playerEnts = [0, 1].map(function (i) {
+  var e = new pc.Entity('player-' + i);
+  e.addComponent('render', { type: 'sphere' });
+  e.render.material = i === 0 ? MAT.player0 : MAT.player1;
+  e.setLocalScale(0.62, 0.62, 0.62);
+  app.root.addChild(e);
+  return e;
+});
+
+var scoreEl = document.getElementById('score');
+var freezeEl = document.getElementById('freeze');
+document.getElementById('help').textContent =
+  mode === 'local' ? 'Local 1v1 — P1 WASD, P2 arrows, R restart'
+  : mode === 'vs-ai' ? 'You are P1 (blue) — WASD or arrows, R restart'
+  : 'AI vs AI — add ?mode=vs-ai or ?mode=local to play, R restart';
+
+function render() {
+  for (var i = 0; i < 81; i++) {
+    var o = state.owner[i];
+    var old = o >= 0 && state.tick - state.ownerAge[i] > 1000;
+    tiles[i].render.material =
+      o === 0 ? (old ? MAT.p0Old : MAT.p0)
+      : o === 1 ? (old ? MAT.p1Old : MAT.p1) : MAT.neutral;
+  }
+  state.players.forEach(function (p, i) {
+    var wp = cellPos(p.x, p.y);
+    playerEnts[i].setPosition(wp[0], 0.42, wp[1]);
+  });
+  var s = sim.score(state);
+  var left = Math.max(0, Math.ceil((sim.DURATION_TICKS - state.tick) / sim.TICK_RATE));
+  scoreEl.textContent = 'Grid Duel  P1 ' + s[0] + ' : ' + s[1] + ' P2' +
+    '   tick=' + state.tick + '   ' + left + 's left' +
+    (state.phase === 'settlement'
+      ? '   — ' + (s[0] === s[1] ? 'DRAW' : (s[0] > s[1] ? 'P1 WINS' : 'P2 WINS')) : '');
+  freezeEl.textContent = state.freezeStreak > 0 ? 'FREEZE x' + state.freezeStreak : '';
+}
+
+/* Fixed-tick accumulator: sim tick is authoritative, render follows. */
+var accumulator = 0, TICK_DT = 1 / sim.TICK_RATE;
+app.on('update', function (dt) {
+  if (state.phase === 'playing') {
+    accumulator += Math.min(dt, 0.25);
+    var guard = 0;
+    while (accumulator >= TICK_DT && state.phase === 'playing' && guard++ < 30) {
+      if (state.tick % 12 === 0)
+        aiInputs = [playerInput(0), playerInput(1)];
+      sim.step(state, aiInputs);
+      accumulator -= TICK_DT;
+    }
+  }
+  render();
+});
+app.start();
+render();
+
+window.__GRID_DUEL_PC__ = {
+  state: state, sim: sim, app: app, mode: mode, seed: seed,
+  pcVersion: pc.version,
+  snapshot: function () { return sim.snapshot(state); }
+};
+</script></body></html>

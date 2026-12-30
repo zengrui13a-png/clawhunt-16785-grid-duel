@@ -39,6 +39,20 @@ rule AI (same discrete input interface for human/script/keyboard-agent).
 - `game/` — sim+AI (`src/sim.js` UMD pure logic, zero switches),
   `index.html` canvas + sync markers + tick overlay + freeze/decay
   indicators, `design/DESIGN.md`, `config/v0.1|v0.2|v0.3.json`.
+- PlayCanvas offline entry: `game/playcanvas.html` renders the same
+  authoritative sim (`game/src/sim.js`, unmodified) with the vendored
+  PlayCanvas 2.25.0 engine (`vendor/playcanvas.min.js`, MIT, zero
+  network requests). Serve the package root locally and open
+  `game/playcanvas.html` — modes `?mode=ai-vs-ai` (default),
+  `?mode=vs-ai` (you are P1, WASD/arrows), `?mode=local` (P1 WASD,
+  P2 arrows), `?seed=N`, R restarts. This entry is a packaging
+  commit after v0.3: the 15 recorded sessions were captured from the
+  canvas entry rendering the identical sim, and the v0.1-v0.3
+  version history/tags are unchanged — the PlayCanvas layer is not
+  backdated into that history. Headless evidence:
+  `node tools/check-playcanvas.mjs` -> `logs/playcanvas-check.json`
+  + `logs/playcanvas-entry.png` (zero console/page errors, zero
+  external requests, sim advances, screenshot non-black).
 - `traces/` — formal `session-01..15.webm/.jsonl`, `keyframes/*.png`,
   `manifest.json` 15-slot table (5/5/5 by version; win/loss/draw/
   high-intensity/boundary target label per version), `SCHEMA.md`.

@@ -1,0 +1,76 @@
+{
+  "url": "game/playcanvas.html?seed=42&mode=ai-vs-ai (local server)",
+  "engine": "PlayCanvas vendored vendor/playcanvas.min.js",
+  "before": {
+    "tick": 31,
+    "tMs": 517,
+    "phase": "playing",
+    "score": [
+      4,
+      3
+    ],
+    "positions": [
+      [
+        1,
+        1
+      ],
+      [
+        7,
+        3
+      ]
+    ],
+    "frozen": 0,
+    "freezeStreak": 0,
+    "maxFreezeStreak": 0,
+    "freezeEpisodes": 0,
+    "escapes": 0,
+    "winner": null
+  },
+  "after": {
+    "tick": 212,
+    "tMs": 3533,
+    "phase": "playing",
+    "score": [
+      19,
+      24
+    ],
+    "positions": [
+      [
+        4,
+        2
+      ],
+      [
+        7,
+        7
+      ]
+    ],
+    "frozen": 0,
+    "freezeStreak": 0,
+    "maxFreezeStreak": 0,
+    "freezeEpisodes": 0,
+    "escapes": 0,
+    "winner": null
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "external": [],
+  "failed": [],
+  "screenshot": "logs/playcanvas-entry.png",
+  "shotStats": {
+    "width": 960,
+    "height": 540,
+    "meanLuma": 31.22,
+    "brightRatio": 0.2259
+  },
+  "checks": {
+    "pcVersion": "2.25.0",
+    "zeroConsoleErrors": true,
+    "zeroPageErrors": true,
+    "zeroExternalRequests": true,
+    "zeroFailedRequests": true,
+    "simAdvances": true,
+    "territoryClaimed": true,
+    "screenshotNonBlack": true
+  },
+  "pass": true
+}

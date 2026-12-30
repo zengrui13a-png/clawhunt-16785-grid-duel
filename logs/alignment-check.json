@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T01:12:56.355Z",
+  "generatedAt": "2026-12-30T01:14:31.983Z",
   "ffprobe": "ffprobe version 9.1 Copyright (c) 2007-2026 the FFmpeg developers",
   "gate": "total+marker drift <=200ms decoded from WebM frames, 960x540, <=6MiB",
   "passes": 96,
