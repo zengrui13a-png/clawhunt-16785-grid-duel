@@ -17,8 +17,8 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
   '.png': 'image/png', '.md': 'text/plain', '.ico': 'image/x-icon' };
 const server = http.createServer((req, res) => {
   const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '');
-  const file = path.join(root, rel);
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+  const file = path.normalize(path.join(root, rel));
+  if (!(file === root || file.startsWith(root + path.sep)) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     res.writeHead(404); res.end('not found'); return;
   }
   res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });

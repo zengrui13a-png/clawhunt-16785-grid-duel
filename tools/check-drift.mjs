@@ -21,6 +21,7 @@ function ffprobeVersion() {
   try { return execFileSync('ffprobe', ['-version'], { encoding: 'utf8' }).split('\n')[0]; }
   catch { console.error('FAIL ffprobe not on PATH (required dependency)'); process.exit(1); }
 }
+const ffprobeVer = ffprobeVersion();
 const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries',
   'format=duration,size', '-show_entries', 'stream=codec_name,width,height,r_frame_rate',
   '-of', 'json', webm], { encoding: 'utf8' }));
@@ -32,7 +33,7 @@ if (syncs.length !== 3) { console.error(`FAIL sync markers in jsonl: ${syncs.len
 const W = 96, H = 54, FPS = 20, frameBytes = W * H * 3;
 const ff = spawnSync('ffmpeg', ['-v', 'error', '-i', webm, '-vf', `fps=${FPS},scale=${W}:${H}`,
   '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { maxBuffer: 512 * 1024 * 1024 });
-if (ff.status !== 0) { console.error('FAIL ffmpeg frame extraction', String(ff.stderr).slice(-500)); process.exit(1); }
+if (ff.error || ff.status !== 0) { console.error('FAIL ffmpeg frame extraction', String(ff.error || ff.stderr).slice(-500)); process.exit(1); }
 const buf = ff.stdout;
 const nFrames = Math.floor(buf.length / frameBytes);
 const COLORS = { 'match-start': [255, 255, 255], 'midpoint': [255, 0, 255], 'match-end': [0, 255, 255] };
@@ -70,7 +71,7 @@ const checks = {
   resolution: { w: probe.streams[0].width, h: probe.streams[0].height,
     pass: probe.streams[0].width === 960 && probe.streams[0].height === 540 },
 };
-const out = { webm: displayPath(webm), jsonl: displayPath(jsonl), ffprobe: ffprobeVersion(), videoDurationMs, checks };
+const out = { webm: displayPath(webm), jsonl: displayPath(jsonl), ffprobe: ffprobeVer, videoDurationMs, checks };
 console.log(JSON.stringify(out, null, 2));
 const pass = Object.values(checks).every(c => c.pass);
 process.exit(pass ? 0 : 1);

@@ -13,12 +13,14 @@ font-size:18px;text-shadow:0 1px 3px #000}
 font-size:64px;font-weight:700;background:#000;color:#000;z-index:99}</style></head>
 <body>
 <div id="sync"></div>
+<div id="engine-error" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#1a0b12;color:#ffd7de;padding:24px;text-align:center;font-size:16px;font-weight:700;z-index:100"></div>
 <canvas id="game-canvas"></canvas>
 <div id="hud"><div id="score">Grid Duel</div>
 <div class="sub" id="help"></div><div id="freeze"></div></div>
 <script src="../vendor/playcanvas.min.js"></script>
 <script src="src/sim.js"></script>
 <script>
+(function () {
 'use strict';
 /*
  * PlayCanvas offline runtime layer (packaging commit after v0.3).
@@ -34,8 +36,11 @@ font-size:64px;font-weight:700;background:#000;color:#000;z-index:99}</style></h
  * (PlayCanvas 2.25.0, MIT), no network requests.
  */
 var params = new URLSearchParams(location.search);
-var seed = Number(params.get('seed') || 42) >>> 0;
-var mode = params.get('mode') || 'ai-vs-ai';
+var rawSeed = params.get('seed');
+var seed = (rawSeed !== null && /^-?\d+$/.test(rawSeed)) ? (Number(rawSeed) >>> 0) : 42;
+var VALID_MODES = ['ai-vs-ai', 'vs-ai', 'local', 'scripted-vs-ai', 'keyboard-agent-vs-ai'];
+var rawMode = params.get('mode') || 'ai-vs-ai';
+var mode = VALID_MODES.indexOf(rawMode) >= 0 ? rawMode : 'ai-vs-ai';
 var recordMode = params.get('record') === '1';
 var sessionId = params.get('session') || 'playcanvas-demo';
 var gameVersion = params.get('version') || 'v0.3';
@@ -96,6 +101,8 @@ function playerInput(me) {
     var h = humanInput(WASD);
     return (h.dx || h.dy) ? h : humanInput(ARROWS);
   }
+  if (mode === 'scripted-vs-ai' && me === 0) return sim.scriptedInput(state, me);
+  if (mode === 'keyboard-agent-vs-ai' && me === 0) return humanInput(ARROWS);
   return sim.aiInput(state, me, rng);
 }
 function restart() {
@@ -107,9 +114,32 @@ function restart() {
   window.__GRID_DUEL_PC__.state = state;
 }
 
+function showEngineError(msg) {
+  var el = document.getElementById('engine-error');
+  el.style.display = 'flex';
+  el.textContent = msg;
+  window.__GRID_DUEL_PC__ = {
+    state: state, sim: sim, app: null, mode: mode, seed: seed,
+    trace: trace, pcVersion: null,
+    start: function () {},
+    snapshot: function () { return sim.snapshot(state); }
+  };
+  if (recordMode) window.__GRID_DUEL__ = window.__GRID_DUEL_PC__;
+}
+if (!window.pc) {
+  showEngineError('PlayCanvas engine missing: ensure vendor/playcanvas.min.js (v2.25.0, MIT) is present.');
+  return;
+}
+
 /* ---------------- PlayCanvas scene (read-only snapshot) ---------------- */
 var canvas = document.getElementById('game-canvas');
-var app = new pc.Application(canvas);
+var app;
+try {
+  app = new pc.Application(canvas);
+} catch (err) {
+  showEngineError('PlayCanvas failed to start: ' + (err && err.message ? err.message : err));
+  return;
+}
 app.setCanvasFillMode(pc.FILLMODE_FILL_WINDOW);
 app.setCanvasResolution(pc.RESOLUTION_AUTO);
 app.scene.ambientLight = new pc.Color(0.4, 0.42, 0.55);
@@ -179,6 +209,8 @@ var freezeEl = document.getElementById('freeze');
 document.getElementById('help').textContent =
   mode === 'local' ? 'Local 1v1 — P1 WASD, P2 arrows, R restart'
   : mode === 'vs-ai' ? 'You are P1 (blue) — WASD or arrows, R restart'
+  : mode === 'scripted-vs-ai' ? 'Scripted baseline (P1) vs AI (P2), R restart'
+  : mode === 'keyboard-agent-vs-ai' ? 'Keyboard-agent (P1 arrows) vs AI (P2), R restart'
   : 'AI vs AI — add ?mode=vs-ai or ?mode=local to play, R restart';
 
 function render() {
@@ -211,12 +243,8 @@ function stepRecordTick() {
       pushTrace({ type: 'input', tick: state.tick, tMs: Math.round(state.tick * 1000 / sim.TICK_RATE), player: i, action: a });
     });
   }
-  var stepInputs = [
-    (mode === 'local' || mode === 'vs-ai') ? playerInput(0) : aiInputs[0],
-    mode === 'local' ? playerInput(1) : aiInputs[1]
-  ];
   var before = state.events.length;
-  sim.step(state, stepInputs);
+  sim.step(state, aiInputs);
   for (var i = before; i < state.events.length; i++) {
     var ev = state.events[i];
     pushTrace({ type: 'event', tick: ev.tick, tMs: Math.round(ev.tick * 1000 / sim.TICK_RATE), event: ev.event, player: ev.player, cell: ev.cell });
@@ -277,4 +305,5 @@ if (recordMode) {
   window.__GRID_DUEL__ = window.__GRID_DUEL_PC__;
   if (params.get('autostart') === '1') window.__GRID_DUEL_PC__.start();
 }
+})();
 </script></body></html>

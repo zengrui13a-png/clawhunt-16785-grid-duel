@@ -70,13 +70,13 @@ if (missing.length) {
 const taggedSims = {};
 function loadTaggedSim(tag) {
   if (tag in taggedSims) return taggedSims[tag];
+  const tmp = mkdtempSync(join(tmpdir(), 'grid-duel-verify-'));
   try {
-    const tmp = mkdtempSync(join(tmpdir(), 'grid-duel-verify-'));
     const tar = execFileSync('git', ['archive', tag], { cwd: root, maxBuffer: 256*1024*1024 });
     execFileSync('tar', ['-x', '-C', tmp], { input: tar });
     taggedSims[tag] = require(join(tmp, 'game/src/sim.js'));
-    rmSync(tmp, { recursive: true, force: true });
   } catch { taggedSims[tag] = null; }
+  finally { rmSync(tmp, { recursive: true, force: true }); }
   return taggedSims[tag];
 }
 // per-session checks (only reached with formal sessions)

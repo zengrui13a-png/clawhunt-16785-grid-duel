@@ -13,7 +13,7 @@ import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { extname, join, dirname, relative } from 'node:path';
+import { extname, join, dirname, relative, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const rawArgs = process.argv.slice(2);
 const usePlayCanvas = rawArgs.includes('--playcanvas');
@@ -23,14 +23,17 @@ if (!sessionId || !seedArg || !mode || !gameVersion || !gitCommit) {
   console.error('usage: record.mjs <sessionId> <seed> <mode> <gameVersion> <gitCommit> [outDir] [--playcanvas]');
   process.exit(2);
 }
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, outArg || 'traces');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
 const server = createServer(async (req, res) => {
-  const rel = req.url.split('?')[0] === '/' ? 'game/index.html' : req.url.split('?')[0].replace(/^\//, '');
   try {
-    const body = await readFile(join(root, rel));
-    res.writeHead(200, { 'content-type': types[extname(rel)] || 'application/octet-stream' }); res.end(body);
+    let urlPath = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+    if (urlPath === '/') urlPath = '/game/index.html';
+    const file = normalize(join(root, urlPath));
+    if (!(file === root || file.startsWith(root + sep))) { res.writeHead(403).end('forbidden'); return; }
+    const body = await readFile(file);
+    res.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream' }); res.end(body);
   } catch { res.writeHead(404); res.end('not found'); }
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));

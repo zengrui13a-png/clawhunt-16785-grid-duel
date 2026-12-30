@@ -5,7 +5,7 @@
 // (finally). Never `git checkout` in place. Requires a full clone:
 // shallow clones / ZIP downloads have no tags and get a clear message.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, createWriteStream } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,7 +32,7 @@ try {
   execFileSync('tar', ['-x', '-C', tmp], { input: tar });
   const require = createRequire(import.meta.url);
   const sim = require(join(tmp, 'game/src/sim.js'));
-  const seed = Number(seedArg || 7) >>> 0;
+  const seed = (seedArg !== undefined && /^-?\d+$/.test(seedArg)) ? (Number(seedArg) >>> 0) : 7;
   const st = sim.createState(seed);
   const rng = sim.mulberry32(seed ^ 0x9e3779b9);
   let ai = [{ dx: 0, dy: 0 }, { dx: 0, dy: 0 }];
