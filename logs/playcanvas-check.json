@@ -8,20 +8,20 @@
       "keys": [],
       "pcVersion": "2.25.0",
       "before": {
-        "tick": 42,
-        "tMs": 700,
+        "tick": 7,
+        "tMs": 117,
         "phase": "playing",
         "score": [
-          5,
-          4
+          1,
+          1
         ],
         "positions": [
           [
-            2,
-            1
+            0,
+            3
           ],
           [
-            6,
+            8,
             3
           ]
         ],
@@ -33,20 +33,20 @@
         "winner": null
       },
       "after": {
-        "tick": 214,
-        "tMs": 3567,
+        "tick": 188,
+        "tMs": 3133,
         "phase": "playing",
         "score": [
-          19,
-          24
+          18,
+          21
         ],
         "positions": [
           [
-            4,
-            2
+            2,
+            1
           ],
           [
-            7,
+            8,
             7
           ]
         ],
@@ -64,8 +64,8 @@
       "shotStats": {
         "width": 960,
         "height": 540,
-        "meanLuma": 31.51,
-        "brightRatio": 0.2259
+        "meanLuma": 30.86,
+        "brightRatio": 0.2271
       }
     },
     "vs-ai": {
@@ -76,12 +76,12 @@
       ],
       "pcVersion": "2.25.0",
       "before": {
-        "tick": 36,
-        "tMs": 600,
+        "tick": 6,
+        "tMs": 100,
         "phase": "playing",
         "score": [
           1,
-          4
+          1
         ],
         "positions": [
           [
@@ -89,8 +89,8 @@
             4
           ],
           [
-            6,
-            2
+            8,
+            3
           ]
         ],
         "frozen": 0,
@@ -101,12 +101,12 @@
         "winner": null
       },
       "after": {
-        "tick": 88,
-        "tMs": 1467,
+        "tick": 49,
+        "tMs": 817,
         "phase": "playing",
         "score": [
           7,
-          11
+          5
         ],
         "positions": [
           [
@@ -115,7 +115,7 @@
           ],
           [
             5,
-            0
+            2
           ]
         ],
         "frozen": 0,
@@ -140,8 +140,8 @@
       ],
       "pcVersion": "2.25.0",
       "before": {
-        "tick": 41,
-        "tMs": 683,
+        "tick": 9,
+        "tMs": 150,
         "phase": "playing",
         "score": [
           1,
@@ -165,16 +165,16 @@
         "winner": null
       },
       "after": {
-        "tick": 101,
-        "tMs": 1683,
+        "tick": 52,
+        "tMs": 867,
         "phase": "playing",
         "score": [
-          7,
+          4,
           4
         ],
         "positions": [
           [
-            4,
+            3,
             4
           ],
           [
@@ -182,9 +182,9 @@
             4
           ]
         ],
-        "frozen": 1,
-        "freezeStreak": 0,
-        "maxFreezeStreak": 1,
+        "frozen": 2,
+        "freezeStreak": 2,
+        "maxFreezeStreak": 2,
         "freezeEpisodes": 1,
         "escapes": 0,
         "winner": null
@@ -199,6 +199,7 @@
   "screenshot": "logs/playcanvas-entry.png",
   "checks": {
     "pcVersion": "2.25.0",
+    "vendorSha256Match": true,
     "zeroConsoleErrors": true,
     "zeroPageErrors": true,
     "zeroExternalRequests": true,

@@ -12,7 +12,7 @@ const sim = require('../game/src/sim.js');
 
 const label = process.argv[2] || 'after';
 const seeds = [42, 7, ...Array.from({ length: 22 }, (_, i) => i + 1).filter(s => s !== 7)];
-// 24 seeds total: 42, 7, 1..22 (except 7 dup)
+// 23 seeds total: 42, 7, 1..22 (except 7 dup)
 function run(seed) {
   const state = sim.createState(seed);
   const rng = sim.mulberry32(seed ^ 0x9e3779b9);

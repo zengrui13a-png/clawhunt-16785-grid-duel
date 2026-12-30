@@ -167,5 +167,10 @@
       "seed": 23
     }
   ],
-  "note": "targetLabel is the coverage slot; actualLabel from recorded result. v0.1 draw/high-intensity slots honestly unfilled (fixed scripted cycle lost by 65-76 on every seed; 1000-seed sweep closest 9-74) - that gap is itself balance-defect evidence (bug-003), tag not broken, no re-record. v0.2 greedy baseline fills all five labels in-version (draw session-08 41-41, high-intensity session-09 44-43). 15-session overall five-label coverage via v0.2/v0.3."
+  "configHashes": {
+    "v0.1": { "file": "game/config/v0.1.json", "sha256": "f049f5c033c78a229ed6d39cf3de81e938ed09293c6249dc6b55079c159ea3e3", "short": "f049f5c033c7" },
+    "v0.2": { "file": "game/config/v0.2.json", "sha256": "f6b0e6362b9c74b4e1354b115dabd0f570e5605eb97d08357df5597d2931eaa0", "short": "f6b0e6362b9c" },
+    "v0.3": { "file": "game/config/v0.3.json", "sha256": "59c61ca1c804c1fe8add1531329ec7650bf104331b8fcda7bea1e9c799b1147d", "short": "59c61ca1c804" }
+  },
+  "note": "targetLabel is the coverage slot; actualLabel from recorded result. v0.1 draw/high-intensity slots honestly unfilled (fixed scripted cycle lost by 65-76 on every seed; 1000-seed sweep closest 9-74) - that gap is itself balance-defect evidence (bug-003), tag not broken, no re-record. v0.2 greedy baseline fills all five labels in-version (draw session-08 41-41, high-intensity session-09 44-43). 15-session overall five-label coverage via v0.2/v0.3. Note on header.configHash: the initial recorder omitted the configHash query param, so all 15 captured JSONL headers fell back to 'v0.1-default'; authoritative config identity is bound by header.gameVersion + header.gitCommit (see configHashes above). tools/record.mjs now passes the SHA-256 prefix automatically for future recordings."
 }

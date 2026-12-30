@@ -23,7 +23,7 @@ but deadlock-prone, bug-001), balance 1 (comeback possible, gap swung
 
 ### session-02 — ai-vs-ai, seed 2, target loss, actual loss, P1 32 : 52 P2
 Verdict: close until mid-game, then P2 territory churn wins it.
-Key moments: tick 600 27-33; tick 1350 36-39; tick 2100 38-46;
+Key moments: tick 600 27-33; tick 1320 36-39; tick 2100 38-46;
 7 lead changes, node captures exactly split 27/27, 2 freeze events
 (first tick 190).
 Problems: node captures split evenly yet score gap 20 — territory
@@ -40,7 +40,7 @@ in game/index.html) walks to the right/bottom edge and stays there
 (final position [8,8]); it cannot draw. A 1000-seed headless sweep of
 scripted-vs-ai found no draw and no close game — this seed (9-74) was
 the closest of 1000. Seed selection cannot construct the target.
-Key moments: tick 600 already 12-52; tick 1350 8-75; 0 freeze events,
+Key moments: tick 600 already 12-52; tick 1320 8-75; 0 freeze events,
 node captures 1/3.
 Problems: scripted baseline is not a credible opponent (gap 65).
 Drove next-version change: v0.2 must replace/strengthen the scripted
@@ -56,7 +56,7 @@ Verdict: target slot NOT met, same root cause as session-03. Chosen as
 the highest-event scripted seed in the sweep (4 freeze events, first
 at tick 40); still a 76-point blowout with 0 lead changes, so it is
 not high-intensity by any honest definition.
-Key moments: tick 600 4-53; tick 2100 2-75; final position [8,8].
+Key moments: tick 600 4-53; tick 1320 2-75; tick 2100 4-80; final position [8,8].
 Problems: as session-03. Drove next-version change: same v0.2 action.
 Rubric: readability 1, input 2, tension 0, fairness 2, AI 1,
 balance 0, stability 2 (drift 0/50/50 ms, 2.073 MiB), locatability 2.
@@ -99,7 +99,7 @@ Rubric: readability 2 (freeze indicator present, not triggered),
 input 2, tension 1, fairness 2, AI 2, balance 1, stability 2
 (drift 0/100/50 ms, 2.314 MiB), locatability 2.
 ### session-07 — ai-vs-ai, seed 6, loss, P1 38:49
-12 lead changes, 37-30 at 600 -> 42-44 at 1350 -> 38-49. Node split
+12 lead changes, 37-30 at 600 -> 42-44 at 1320 -> 38-49. Node split
 27/28 yet gap 11: territory retention still outweighs triple nodes.
 Rubric: readability 2, input 2, tension 2, fairness 2, AI 2,
 balance 1, stability 2 (drift 0/150/50, 2.316 MiB), locatability 2.
@@ -121,7 +121,7 @@ balance 1, stability 2, locatability 2.
 ### session-10 — keyboard-agent-vs-ai, seed 19, boundary, P1 37:44
 4 s edge probe into right wall (x=8 clamped, 3/45 snapshots at edge,
 no out-of-bounds), cost visible: 15-42 at tick 600; greedy keys then
-recovered to 35-41 by 1350, final 37-44. Boundary + credible play in
+recovered to 35-41 by 1320, final 37-44. Boundary + credible play in
 one session (v0.1 keyboard was 7-77).
 Rubric: readability 2, input 1 (200 ms key polling jitter),
 tension 1, fairness 2, AI 2, balance 1, stability 2
@@ -139,7 +139,7 @@ Change from v0.2 review: territory decay 25 s unvisited -> neutral,
 expiring cells fade on screen. All five labels filled in-version.
 
 ### session-11 — ai-vs-ai, seed 15, win, P1 48:38
-Comeback under decay: 35-42 at 600, 48-38 at 1350, 52-34 at 2100,
+Comeback under decay: 35-42 at 600, 48-38 at 1320, 52-34 at 2100,
 settled 48-38; 8 lead changes. Early lead no longer locks.
 Rubric: readability 2 (decay fade), input 2, tension 2, fairness 2,
 AI 2, balance 2, stability 2 (drift 0/100/50, 2.324 MiB), locatability 2.

@@ -13,7 +13,12 @@ actual header gameVersion is authoritative). Per version: 2 ai-vs-ai,
 JSONL: UTF-8, one JSON object per line.
 - header (first, seq 0): type, schemaVersion, sessionId, gameVersion,
   gitCommit (full SHA), configHash, seed, tickRate, mode, videoFile,
-  videoOffsetMs, videoTailPaddingMs.
+  videoOffsetMs, videoTailPaddingMs. Note: in the 15 captured sessions,
+  the initial recorder omitted the `configHash` query param so
+  `header.configHash` fell back to `"v0.1-default"`; authoritative
+  config identity is bound by `gameVersion` + `gitCommit` (SHA-256 map
+  in `manifest.json` `configHashes`). `tools/record.mjs` now passes the
+  12-hex SHA-256 prefix of `game/config/<gameVersion>.json` automatically.
 - sync x3: type, seq, tick, tMs, marker (match-start/midpoint/match-end).
 - input: type, seq, tick, tMs, player, action (up/down/left/right/none).
   Recorded on decision ticks; replay reconstructs per-tick input state.

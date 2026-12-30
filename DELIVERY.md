@@ -24,14 +24,15 @@ v0.3 55a2c5dd4d53c5f3dc6396c9e9af50d71f0b0022
 | Review locatable to version/scene, Bug >=3 dual assertions | review/session-reviews.md, bug-001/002/003.md, tools/bug-checks.mjs 6/6, tools/bug-replay.mjs | done |
 | Supply volume stated | README: this order 1 set, follow-on 3-4 sets/month | done |
 | Provenance + licence, MIT/Apache only | LICENSES.md (PlayCanvas 2.25.0 MIT vendored + licence text; Playwright Apache-2.0 tooling; no paid assets) | done |
-| Verify gate exit 0 | npm ci && npm run verify:traces (ffmpeg+ffprobe required; trace gate + bug-checks dual assertions chained) | done, logs/verify-traces-final.log + logs/bug-checks.log, exit 0 |
+| Verify gate exit 0 | npm ci && npm run verify:traces (ffmpeg+ffprobe required; trace + vendor SHA-256 + review refs/SHAs + bug-checks dual assertions chained) | done, logs/verify-traces-final.log (101/101) + logs/bug-checks.log (6/6), exit 0 |
 | Public repo + commit in delivery text | repository placeholder above; commit stated in platform delivery text | pending repo creation (owner step) |
 
 ## Reproduction
 Full `git clone` (tags required), Node >= 20, ffmpeg + ffprobe on
-PATH: `npm ci && npm run verify:traces` -> exit 0 (96 trace checks +
-6/6 bug dual assertions). Preview: `npm run serve`, open
-`http://localhost:8000/game/playcanvas.html?mode=vs-ai` (or
+PATH: `npm ci && npm run verify:traces` -> exit 0 (101 trace/vendor/review
+checks + 6/6 bug dual assertions). Preview: `npm run serve` (zero-dependency
+`tools/serve.mjs`, no `python3` required), open
+`http://127.0.0.1:8000/game/playcanvas.html?mode=vs-ai` (or
 `?mode=local` for local 1v1). Headless PlayCanvas evidence:
 `npx playwright install chromium && npm run check:playcanvas`.
 

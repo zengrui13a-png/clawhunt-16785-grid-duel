@@ -1,6 +1,6 @@
 {
-  "webm": "/home/hatch/workspace/clawhunt/work-16785/clawhunt-16785/traces/session-07.webm",
-  "jsonl": "/home/hatch/workspace/clawhunt/work-16785/clawhunt-16785/traces/session-07.jsonl",
+  "webm": "traces/session-07.webm",
+  "jsonl": "traces/session-07.jsonl",
   "ffprobe": "ffprobe version 9.1 Copyright (c) 2007-2026 the FFmpeg developers",
   "videoDurationMs": 46720,
   "checks": {
@@ -76,11 +76,11 @@
   "gameVersion": "v0.2",
   "gitCommit": "ca815993a297e90c41d032044e6436d002a2bac1",
   "records": 555,
-  "webmPath": "/home/hatch/workspace/clawhunt/work-16785/clawhunt-16785/traces/session-07.webm",
-  "jsonlPath": "/home/hatch/workspace/clawhunt/work-16785/clawhunt-16785/traces/session-07.jsonl",
+  "webmPath": "traces/session-07.webm",
+  "jsonlPath": "traces/session-07.jsonl",
   "keyframes": [
-    "/home/hatch/workspace/clawhunt/work-16785/clawhunt-16785/traces/keyframes/session-07-tick60.png",
-    "/home/hatch/workspace/clawhunt/work-16785/clawhunt-16785/traces/keyframes/session-07-tick1329.png",
-    "/home/hatch/workspace/clawhunt/work-16785/clawhunt-16785/traces/keyframes/session-07-tick2643.png"
+    "traces/keyframes/session-07-tick60.png",
+    "traces/keyframes/session-07-tick1329.png",
+    "traces/keyframes/session-07-tick2643.png"
   ]
 }

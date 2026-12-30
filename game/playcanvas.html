@@ -44,6 +44,8 @@ addEventListener('keydown', function (e) {
   if (e.code.indexOf('Arrow') === 0) e.preventDefault();
 });
 addEventListener('keyup', function (e) { keys[e.code] = false; });
+addEventListener('blur', function () { keys = {}; });
+document.addEventListener('visibilitychange', function () { if (document.hidden) keys = {}; });
 
 function humanInput(codes) {
   if (keys[codes[0]]) return { dx: 1, dy: 0 };
@@ -171,9 +173,12 @@ app.on('update', function (dt) {
     accumulator += Math.min(dt, 0.25);
     var guard = 0;
     while (accumulator >= TICK_DT && state.phase === 'playing' && guard++ < 30) {
-      if (state.tick % 12 === 0)
-        aiInputs = [playerInput(0), playerInput(1)];
-      sim.step(state, aiInputs);
+      if (state.tick % 12 === 0) aiInputs = [playerInput(0), playerInput(1)];
+      var stepInputs = [
+        (mode === 'local' || mode === 'vs-ai') ? playerInput(0) : aiInputs[0],
+        mode === 'local' ? playerInput(1) : aiInputs[1]
+      ];
+      sim.step(state, stepInputs);
       accumulator -= TICK_DT;
     }
   }

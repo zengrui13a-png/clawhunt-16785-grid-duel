@@ -8,6 +8,13 @@
 // No estimated offsets: if a marker is not decoded, this FAILs.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
+import { isAbsolute, join, relative, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+function displayPath(p) {
+  const rel = relative(repoRoot, p);
+  return (!rel.startsWith('..') && !isAbsolute(rel)) ? rel.replace(/\\/g, '/') : p;
+}
 const [webm, jsonl] = process.argv.slice(2);
 if (!webm || !jsonl) { console.error('usage: check-drift.mjs <webm> <jsonl>'); process.exit(2); }
 function ffprobeVersion() {
@@ -63,7 +70,7 @@ const checks = {
   resolution: { w: probe.streams[0].width, h: probe.streams[0].height,
     pass: probe.streams[0].width === 960 && probe.streams[0].height === 540 },
 };
-const out = { webm, jsonl, ffprobe: ffprobeVersion(), videoDurationMs, checks };
+const out = { webm: displayPath(webm), jsonl: displayPath(jsonl), ffprobe: ffprobeVersion(), videoDurationMs, checks };
 console.log(JSON.stringify(out, null, 2));
 const pass = Object.values(checks).every(c => c.pass);
 process.exit(pass ? 0 : 1);

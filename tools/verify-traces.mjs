@@ -11,6 +11,7 @@
 // ffprobe). `npm run verify:traces` then runs tools/bug-checks.mjs
 // (dual bug assertions across tags) chained in package.json.
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
@@ -135,10 +136,64 @@ for (const id of expected) {
 }
 check('version distribution 5/5/5', Object.values(versions).length===3 && Object.values(versions).every(v=>v===5), JSON.stringify(versions));
 check('mode distribution present', Object.keys(modes).length>=2, JSON.stringify(modes));
-// review references
+const VENDOR_SHA256 = {
+  'vendor/playcanvas.min.js': '15b1bfec99ac8d0387e2becb68f18446ac9a99dcb16dcd8321c64d109e62eafd',
+  'vendor/PLAYCANVAS-LICENSE.txt': '42fa51ddd556be151a29f381fb97ee975825dcc454e805ea3ea9c079cca04d34',
+};
+for (const [relPath, expectedSha] of Object.entries(VENDOR_SHA256)) {
+  const absPath = join(root, relPath);
+  if (!existsSync(absPath)) {
+    check(`vendor ${relPath} sha256`, false, 'missing');
+  } else {
+    const actualSha = createHash('sha256').update(readFileSync(absPath)).digest('hex');
+    check(`vendor ${relPath} sha256`, actualSha === expectedSha,
+      actualSha === expectedSha ? `${actualSha.slice(0, 12)} matches LICENSES.md` : `${actualSha} != ${expectedSha}`);
+  }
+}
+// review references (files, bug schema fields, keyframe paths, commit SHAs)
 const reviewDir = join(root,'review');
-const reviewFiles = existsSync(reviewDir) ? readdirSync(reviewDir).filter(f=>f.endsWith('.md')) : [];
+const reviewFiles = existsSync(reviewDir) ? readdirSync(reviewDir).filter(f=>f.endsWith('.md')).sort() : [];
 check('review files present', reviewFiles.length>0, reviewFiles.join(', '));
+const bugFiles = ['bug-001.md', 'bug-002.md', 'bug-003.md'];
+const missingBugFields = [];
+for (const bf of bugFiles) {
+  const bp = join(reviewDir, bf);
+  if (!existsSync(bp)) { missingBugFields.push(`${bf}:missing`); continue; }
+  const txt = readFileSync(bp, 'utf8');
+  for (const field of ['Version:', 'Full commit:', 'Fix commit:', 'Start tick:', 'Expected', 'Actual']) {
+    if (!txt.includes(field)) missingBugFields.push(`${bf}:${field}`);
+  }
+  const shas = txt.match(/\b[0-9a-f]{40}\b/g) || [];
+  if (shas.length < 2) missingBugFields.push(`${bf}:40-char-shas(${shas.length})`);
+}
+check('review bug reports match schema (fields + 40-char SHAs)', missingBugFields.length === 0,
+  missingBugFields.length ? missingBugFields.join(', ') : `${bugFiles.length} bug reports valid`);
+const badKfRefs = [];
+const badSessionRefs = [];
+const badShaRefs = [];
+const checkedShas = new Set();
+for (const rf of reviewFiles) {
+  const txt = readFileSync(join(reviewDir, rf), 'utf8');
+  for (const m of txt.matchAll(/traces\/keyframes\/session-\d{2}-tick\d+\.png/g)) {
+    if (!existsSync(join(root, m[0]))) badKfRefs.push(`${rf}:${m[0]}`);
+  }
+  for (const m of txt.matchAll(/\bsession-(\d{2})\b/g)) {
+    if (!existsSync(join(root, 'traces', `session-${m[1]}.jsonl`))) badSessionRefs.push(`${rf}:session-${m[1]}`);
+  }
+  for (const m of txt.matchAll(/\b[0-9a-f]{40}\b/g)) {
+    const sha = m[0];
+    if (checkedShas.has(sha)) continue;
+    checkedShas.add(sha);
+    const cat = spawnSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd: root });
+    if (cat.status !== 0) badShaRefs.push(`${rf}:${sha.slice(0, 12)}`);
+  }
+}
+check('review keyframe/session references exist', badKfRefs.length === 0 && badSessionRefs.length === 0,
+  badKfRefs.length || badSessionRefs.length
+    ? [...badKfRefs, ...badSessionRefs].join(', ')
+    : 'all referenced keyframes and sessions exist');
+check('review 40-char commit SHAs resolve in git', badShaRefs.length === 0 && checkedShas.size > 0,
+  badShaRefs.length ? badShaRefs.join(', ') : `${checkedShas.size} unique commit SHAs resolved`);
 mkdirSync(join(root,'logs'), {recursive:true});
 writeFileSync(join(root,'logs/alignment-check.json'), JSON.stringify({
   generatedAt: new Date().toISOString(), ffmpeg: ffmpegVersion, ffprobe: ffprobeVersion,

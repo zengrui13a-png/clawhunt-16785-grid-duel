@@ -6,6 +6,7 @@
 // logs/playcanvas-check.json + logs/playcanvas-entry.png
 // Requires Chromium: npx playwright install chromium
 import { chromium } from '@playwright/test';
+import { createHash } from 'node:crypto';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,7 +27,14 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
 
-const browser = await chromium.launch({ args: ['--use-gl=swiftshader'] });
+const EXPECTED_PC_SHA256 = '15b1bfec99ac8d0387e2becb68f18446ac9a99dcb16dcd8321c64d109e62eafd';
+const vendorPcPath = path.join(root, 'vendor/playcanvas.min.js');
+const actualPcSha256 = fs.existsSync(vendorPcPath)
+  ? createHash('sha256').update(fs.readFileSync(vendorPcPath)).digest('hex')
+  : null;
+const browser = await chromium.launch({
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+});
 
 async function runMode(mode, keys, { screenshot = false } = {}) {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
@@ -82,6 +90,7 @@ const allClean = m => m.consoleErrors.length === 0 && m.pageErrors.length === 0
   && m.external.length === 0 && m.failed.length === 0 && m.pageMode === m.mode;
 const checks = {
   pcVersion: ai.pcVersion,
+  vendorSha256Match: actualPcSha256 === EXPECTED_PC_SHA256,
   zeroConsoleErrors: Object.values(modes).every(m => m.consoleErrors.length === 0),
   zeroPageErrors: Object.values(modes).every(m => m.pageErrors.length === 0),
   zeroExternalRequests: Object.values(modes).every(m => m.external.length === 0),

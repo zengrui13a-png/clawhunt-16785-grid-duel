@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-30T02:02:41.837Z",
-  "ffmpeg": "ffmpeg version 9.1 Copyright (c) 2000-2026 the FFmpeg developers",
-  "ffprobe": "ffprobe version 9.1 Copyright (c) 2007-2026 the FFmpeg developers",
+  "generatedAt": "2026-12-30T02:28:10.964Z",
+  "ffmpeg": "ffmpeg version N-128391-g200a98d5b Copyright (c) 2000-2026 the FFmpeg developers\r",
+  "ffprobe": "ffprobe version N-128352-gec887b13a8-20261103 Copyright (c) 2007-2026 the FFmpeg developers\r",
   "gate": "total+marker drift <=200ms decoded from WebM frames, 960x540, <=6MiB",
   "note": "per-session marker drift measured by tools/check-drift.mjs decoding the white/magenta/cyan sync flashes from the WebM frames (20fps, 50ms resolution), relative to match-start; replayMatch = recorded inputs replayed through the tagged sim reproduce result score/winner",
-  "passes": 96,
+  "passes": 101,
   "failures": 0,
   "versions": {
     "v0.1": 5,

@@ -10,7 +10,7 @@
     "bug-replay": "node tools/bug-replay.mjs",
     "freeze-stats": "node tools/freeze-stats.mjs v0.3",
     "bug-checks": "node tools/bug-checks.mjs",
-    "serve": "python3 -m http.server 8000",
+    "serve": "node tools/serve.mjs",
     "check:playcanvas": "node tools/check-playcanvas.mjs"
   },
   "devDependencies": {

@@ -9,8 +9,10 @@
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { extname, join, dirname } from 'node:path';
+import { extname, join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const [sessionId, seedArg, mode, gameVersion, gitCommit, outArg] = process.argv.slice(2);
 if (!sessionId || !seedArg || !mode || !gameVersion || !gitCommit) {
@@ -39,7 +41,12 @@ const context = await browser.newContext({
   recordVideo: { dir: join(outDir, 'raw'), size: { width: 960, height: 540 } },
 });
 const page = await context.newPage();
-const q = new URLSearchParams({ seed: seedArg, mode, session: sessionId, version: gameVersion, commit: gitCommit, autostart: '1' });
+const cfgPath = join(root, 'game', 'config', `${gameVersion}.json`);
+const configHash = existsSync(cfgPath)
+  ? createHash('sha256').update(readFileSync(cfgPath, 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 12)
+  : `${gameVersion}-default`;
+const relPosix = (p) => relative(root, p).replace(/\\/g, '/');
+const q = new URLSearchParams({ seed: seedArg, mode, session: sessionId, version: gameVersion, commit: gitCommit, configHash, autostart: '1' });
 await page.goto(`http://127.0.0.1:${port}/game/index.html?${q}`);
 if (mode === 'keyboard-agent-vs-ai') {
   // Keyboard-agent (agent on arrow keys, not a human): 4 s edge probe
@@ -105,5 +112,7 @@ if (driftJson && driftJson.checks.markersDecoded.pass) {
   }
 }
 console.log(JSON.stringify({ ok: drift.status === 0, sessionId, seed: Number(seedArg), mode,
-  gameVersion, gitCommit, records: trace.length, webmPath, jsonlPath, keyframes }, null, 2));
+  gameVersion, gitCommit, configHash, records: trace.length,
+  webmPath: relPosix(webmPath), jsonlPath: relPosix(jsonlPath),
+  keyframes: keyframes.map(relPosix) }, null, 2));
 process.exit(drift.status === 0 ? 0 : 1);
