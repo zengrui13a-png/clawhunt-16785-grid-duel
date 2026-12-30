@@ -79,7 +79,7 @@ if (recordMode) {
 var keys = {};
 addEventListener('keydown', function (e) {
   keys[e.code] = true;
-  if (e.code === 'KeyR' && !recordMode) restart();
+  if (e.code === 'KeyR' && !e.repeat && !recordMode) restart();
   if (e.code.indexOf('Arrow') === 0) e.preventDefault();
 });
 addEventListener('keyup', function (e) { keys[e.code] = false; });
