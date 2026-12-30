@@ -82,3 +82,54 @@ freeze deadlock (bug-001) and invisible freeze state, are the three
 v0.2 actions. Coverage honesty: win/loss/boundary slots filled;
 draw/high-intensity slots unfilled in v0.1 because the construction
 method cannot produce them with the v0.1 scripted policy.
+
+## v0.2 (commit ca815993a297e90c41d032044e6436d002a2bac1, tag v0.2)
+Changes from v0.1 review: freeze-escape+cooldown (bug-001), swap freeze
+(bug-002), node triple score, deterministic greedy scripted/keyboard
+baseline (bug-003), freeze on-screen indicator. All five labels filled
+in-version. Drift/size per logs/record-session-0*.log; keyframes
+non-black (YAVG 37.0-50.0).
+
+### session-06 — ai-vs-ai, seed 4, win, P1 49:38
+Early snowball lock: 43-21 at tick 600, lead never relinquished
+(1 lead change), node captures split 25/25. Problems: first-10s
+territory grab decides; late game is churn without suspense.
+Drove v0.3 change: territory decay so early claims expire.
+Rubric: readability 2 (freeze indicator present, not triggered),
+input 2, tension 1, fairness 2, AI 2, balance 1, stability 2
+(drift 0/100/50 ms, 2.314 MiB), locatability 2.
+### session-07 — ai-vs-ai, seed 6, loss, P1 38:49
+12 lead changes, 37-30 at 600 -> 42-44 at 1350 -> 38-49. Node split
+27/28 yet gap 11: territory retention still outweighs triple nodes.
+Rubric: readability 2, input 2, tension 2, fairness 2, AI 2,
+balance 1, stability 2 (drift 0/150/50, 2.316 MiB), locatability 2.
+### session-08 — scripted-vs-ai, seed 66, DRAW, 41:41
+Greedy baseline credible: 10 lead changes, 40-35 -> 43-34 -> 42-40
+-> 41-41. Only v0.2 session with freeze contest: 4 freeze events,
+1 freeze-escape on camera (bug-001 fix exercised in formal trace).
+Rubric: readability 2 (FREEZE indicator), input 2, tension 2,
+fairness 2, AI 2, balance 2, stability 2 (drift 0/150/150,
+2.318 MiB), locatability 2.
+### session-09 — scripted-vs-ai, seed 14, high-intensity, P1 44:43
+Wildest swing: 45-27 at 600, collapsed to 38-47 at 2100, won 44-43;
+8 lead changes. Attempt 1 failed drift gate (total 400 ms, log kept
+as record-session-09-attempt1-drift400.log), re-recorded same seed:
+drift 0/150/50, 2.329 MiB. Problems: 18-point leads evaporate —
+territory churn too volatile late. Drove v0.3 decay (smoother churn).
+Rubric: readability 2, input 2, tension 2, fairness 2, AI 2,
+balance 1, stability 2, locatability 2.
+### session-10 — keyboard-agent-vs-ai, seed 19, boundary, P1 37:44
+4 s edge probe into right wall (x=8 clamped, 3/45 snapshots at edge,
+no out-of-bounds), cost visible: 15-42 at tick 600; greedy keys then
+recovered to 35-41 by 1350, final 37-44. Boundary + credible play in
+one session (v0.1 keyboard was 7-77).
+Rubric: readability 2, input 1 (200 ms key polling jitter),
+tension 1, fairness 2, AI 2, balance 1, stability 2
+(drift 0/50/100, 2.280 MiB), locatability 2.
+
+## v0.2 summary
+All three v0.1 defects fixed with dual assertions (bug-checks 6/6).
+Remaining balance issue: territory churn dominates nodes even at
+triple score (splits 25/25, 27/28, 34/33, 34/33, 30/29 vs gaps
+11/11/0/1/7) and early leads lock (session-06) or evaporate
+(session-09). v0.3 action: territory decay.

@@ -61,50 +61,55 @@
       "version": "v0.2",
       "mode": "ai-vs-ai",
       "targetLabel": "win",
-      "actualLabel": null,
-      "status": "pending",
+      "actualLabel": "win",
+      "status": "recorded",
       "construction": "ai-vs-ai seed selection",
-      "keyframes": "traces/keyframes/session-06-*.png"
+      "keyframes": "traces/keyframes/session-06-*.png",
+      "seed": 4
     },
     {
       "session": "session-07",
       "version": "v0.2",
       "mode": "ai-vs-ai",
       "targetLabel": "loss",
-      "actualLabel": null,
-      "status": "pending",
+      "actualLabel": "loss",
+      "status": "recorded",
       "construction": "ai-vs-ai seed selection",
-      "keyframes": "traces/keyframes/session-07-*.png"
+      "keyframes": "traces/keyframes/session-07-*.png",
+      "seed": 6
     },
     {
       "session": "session-08",
       "version": "v0.2",
       "mode": "scripted-vs-ai",
       "targetLabel": "draw",
-      "actualLabel": null,
-      "status": "pending",
+      "actualLabel": "draw",
+      "status": "recorded",
       "construction": "scripted/keyboard-agent construction labelled in header mode",
-      "keyframes": "traces/keyframes/session-08-*.png"
+      "keyframes": "traces/keyframes/session-08-*.png",
+      "seed": 66
     },
     {
       "session": "session-09",
       "version": "v0.2",
       "mode": "scripted-vs-ai",
       "targetLabel": "high-intensity",
-      "actualLabel": null,
-      "status": "pending",
+      "actualLabel": "high-intensity",
+      "status": "recorded",
       "construction": "scripted/keyboard-agent construction labelled in header mode",
-      "keyframes": "traces/keyframes/session-09-*.png"
+      "keyframes": "traces/keyframes/session-09-*.png",
+      "seed": 14
     },
     {
       "session": "session-10",
       "version": "v0.2",
       "mode": "keyboard-agent-vs-ai",
       "targetLabel": "boundary",
-      "actualLabel": null,
-      "status": "pending",
+      "actualLabel": "boundary",
+      "status": "recorded",
       "construction": "scripted/keyboard-agent construction labelled in header mode",
-      "keyframes": "traces/keyframes/session-10-*.png"
+      "keyframes": "traces/keyframes/session-10-*.png",
+      "seed": 19
     },
     {
       "session": "session-11",
@@ -157,5 +162,5 @@
       "keyframes": "traces/keyframes/session-15-*.png"
     }
   ],
-  "note": "targetLabel is the coverage slot to fill; actualLabel recorded after recording from result+review. v0.1: session-03 target draw and session-04 target high-intensity were NOT met - the fixed scripted policy loses by 65-76 points on every seed tried (1000-seed headless sweep, closest 9-74), so no seed selection can construct a draw/high-intensity scripted game in v0.1; actualLabel records the honest result. Fixing the scripted/keyboard baseline strength is a v0.2 review action."
+  "note": "targetLabel is the coverage slot; actualLabel from recorded result. v0.1 draw/high-intensity slots honestly unfilled (fixed scripted cycle lost by 65-76 on every seed; 1000-seed sweep closest 9-74) - that gap is itself balance-defect evidence (bug-003), tag not broken, no re-record. v0.2 greedy baseline fills all five labels in-version (draw session-08 41-41, high-intensity session-09 44-43). 15-session overall five-label coverage via v0.2/v0.3."
 }
