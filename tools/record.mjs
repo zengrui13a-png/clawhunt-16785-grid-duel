@@ -42,15 +42,32 @@ const page = await context.newPage();
 const q = new URLSearchParams({ seed: seedArg, mode, session: sessionId, version: gameVersion, commit: gitCommit, autostart: '1' });
 await page.goto(`http://127.0.0.1:${port}/game/index.html?${q}`);
 if (mode === 'keyboard-agent-vs-ai') {
-  // Deterministic keyboard-agent: cycle arrow keys (agent, not a human).
-  const keys = ['ArrowRight', 'ArrowRight', 'ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowRight'];
-  let i = 0;
+  // Keyboard-agent (agent on arrow keys, not a human): 4 s edge probe
+  // (hold Right into the wall, boundary clamping on camera), then the
+  // same deterministic greedy policy as scripted mode, driven through
+  // real key events polled from page state.
+  const { createRequire } = await import('node:module');
+  const simKb = createRequire(import.meta.url)('../game/src/sim.js');
+  const allKeys = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'];
+  let held = null; const t0 = Date.now();
   const timer = setInterval(async () => {
     try {
-      await page.keyboard.up(keys[(i + keys.length - 1) % keys.length]);
-      await page.keyboard.down(keys[i % keys.length]); i++;
+      let want = 'ArrowRight';
+      if (Date.now() - t0 > 4000) {
+        const st = await page.evaluate(() => ({
+          players: window.__GRID_DUEL__.state.players,
+          owner: window.__GRID_DUEL__.state.owner }));
+        const d = simKb.scriptedInput(st, 0);
+        want = d.dx > 0 ? 'ArrowRight' : d.dx < 0 ? 'ArrowLeft'
+          : d.dy > 0 ? 'ArrowDown' : d.dy < 0 ? 'ArrowUp' : null;
+      }
+      if (want !== held) {
+        for (const k of allKeys) if (k !== want) await page.keyboard.up(k);
+        if (want) await page.keyboard.down(want);
+        held = want;
+      }
     } catch { clearInterval(timer); }
-  }, 800);
+  }, 200);
   page.once('close', () => clearInterval(timer));
 }
 await page.waitForFunction(() => window.__GRID_DUEL_DONE__ === true, null, { timeout: 120000 });

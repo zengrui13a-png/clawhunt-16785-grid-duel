@@ -7,7 +7,8 @@
 // (5) review references: review/*.md session/tick/commit refs exist;
 // (6) manifest/keyframes present. Bug replay is cross-tag: tools/bug-replay.mjs.
 // Exit 0 only when every check passes. Requires ffprobe on PATH.
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,6 +44,18 @@ if (missing.length) {
   console.log(`verify:traces FAIL (${passes} pass, ${failures} fail) — formal sessions missing, gate not met`);
   process.exit(1);
 }
+const taggedSims = {};
+function loadTaggedSim(tag) {
+  if (tag in taggedSims) return taggedSims[tag];
+  try {
+    const tmp = mkdtempSync(join(tmpdir(), 'grid-duel-verify-'));
+    const tar = execFileSync('git', ['archive', tag], { cwd: root, maxBuffer: 256*1024*1024 });
+    execFileSync('tar', ['-x', '-C', tmp], { input: tar });
+    taggedSims[tag] = require(join(tmp, 'game/src/sim.js'));
+    rmSync(tmp, { recursive: true, force: true });
+  } catch { taggedSims[tag] = null; }
+  return taggedSims[tag];
+}
 // per-session checks (only reached with formal sessions)
 const versions = {}, modes = {};
 for (const id of expected) {
@@ -73,18 +86,28 @@ for (const id of expected) {
   const kfDir = join(root,'traces','keyframes');
   const kfs = existsSync(kfDir) ? readdirSync(kfDir).filter(f => f.startsWith(id+'-tick') && f.endsWith('.png')) : [];
   check(`${id} keyframes >=3`, kfs.length>=3, kfs.join(', ') || 'none');
-  // replay ai-vs-ai from seed
-  if (header.mode === 'ai-vs-ai') {
-    const state = sim.createState(header.seed);
-    const rng = sim.mulberry32(header.seed ^ 0x9e3779b9);
-    let ai=[{dx:0,dy:0},{dx:0,dy:0}];
-    for (let tick=0; tick<sim.DURATION_TICKS; tick++) {
-      if (tick%12===0) ai=[sim.aiInput(state,0,rng),sim.aiInput(state,1,rng)];
-      sim.step(state, ai);
+  // Replay recorded inputs through the TAGGED sim of the session's own
+  // version (cross-version code changes must not invalidate old traces).
+  {
+    const vsim = loadTaggedSim(header.gameVersion);
+    if (!vsim) { check(`${id} replay score/winner`, false, `tag ${header.gameVersion} sim unavailable (full clone required)`); }
+    else {
+      const dirs = { right:{dx:1,dy:0}, left:{dx:-1,dy:0}, down:{dx:0,dy:1}, up:{dx:0,dy:-1}, none:{dx:0,dy:0} };
+      const byTick = new Map();
+      for (const r of recs) if (r.type==='input') {
+        if (!byTick.has(r.tick)) byTick.set(r.tick, [{dx:0,dy:0},{dx:0,dy:0}]);
+        byTick.get(r.tick)[r.player] = dirs[r.action] || {dx:0,dy:0};
+      }
+      const state = vsim.createState(header.seed);
+      let ai=[{dx:0,dy:0},{dx:0,dy:0}];
+      for (let tick=0; tick<vsim.DURATION_TICKS; tick++) {
+        if (byTick.has(tick)) ai = byTick.get(tick);
+        vsim.step(state, ai);
+      }
+      const end = vsim.snapshot(state);
+      check(`${id} replay score/winner`, JSON.stringify(end.score)===JSON.stringify(result.score) && end.winner===result.winner,
+        `replay=${end.score}/${end.winner} recorded=${result.score}/${result.winner} via tag ${header.gameVersion}`);
     }
-    const end = sim.snapshot(state);
-    check(`${id} replay score/winner`, JSON.stringify(end.score)===JSON.stringify(result.score) && end.winner===result.winner,
-      `replay=${end.score}/${end.winner} recorded=${result.score}/${result.winner}`);
   }
 }
 check('version distribution 5/5/5', Object.values(versions).length===3 && Object.values(versions).every(v=>v===5), JSON.stringify(versions));

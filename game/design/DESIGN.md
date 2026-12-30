@@ -78,3 +78,16 @@ v0.1/v0.2/v0.3 config files in game/config/ are placeholders. Each version
 must be a real commit + annotated tag with its own 5 sessions and review;
 changes cite evidence from prior version sessions. Do not backfill history,
 do not amend/rebase recorded version commits, do not move tags. Formal recording follows the release gate and version-chain time gates.
+
+## v0.2 implemented (2026-12-30, from v0.1 session review)
+Freeze-escape as real sim code: after >3 frozen move-steps the yielder
+`(seed+freezeEpisodes)%2` sidesteps vertically toward board centre, the
+other player takes the contested cell, and the yielder has a 3 s contest
+cooldown on that cell (sim rule for all input sources; without it both
+AIs re-rush and re-freeze in a 4-step loop — measured during v0.2
+development, frozen=259/270 before the cooldown + AI penalty fix).
+Swap contests freeze too. Node score double->triple (v0.1 nodes split
+evenly while territory decided games; snowball weaker than designed).
+Scripted/keyboard baseline: deterministic greedy (node/territory),
+replacing the v0.1 fixed cycle that lost by 65-76 on every seed.
+Freeze state shown on screen (FREEZE xN). Batch: logs/freeze-stats-v0.2.json.

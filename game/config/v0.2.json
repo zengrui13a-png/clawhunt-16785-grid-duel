@@ -1,7 +1,7 @@
 {
   "gameVersion": "v0.2",
-  "status": "placeholder-not-yet-recorded",
-  "note": "balance revision ONLY from v0.1 evidence; record 5 sessions",
+  "status": "recorded-version",
+  "note": "v0.2 balance revision from v0.1 review: freeze-escape+cooldown (bug-001), swap freeze, node triple score (snowball too weak at double), deterministic greedy scripted/keyboard baseline, freeze on-screen indicator, AI contested-cell penalty 3->6 + rng jitter 0.5->1.5 (node-rush re-freeze loop). No behaviour switches.",
   "board": "9x9",
   "durationSec": 45,
   "tickRate": 60,
@@ -20,7 +20,7 @@
       7
     ]
   ],
-  "nodeScore": 2,
+  "nodeScore": 3,
   "sessionsPlanned": 5,
   "modesPerVersion": {
     "ai-vs-ai": 2,

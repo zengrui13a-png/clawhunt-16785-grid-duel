@@ -1,14 +1,14 @@
 {
   "name": "grid-duel-16785",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Grid Duel playtest-review package (v0.1 prototype frozen; formal sessions pending release gate)",
+  "description": "Grid Duel playtest-review package (v0.2: freeze-escape, greedy baseline, node triple score)",
   "scripts": {
     "verify:traces": "node tools/verify-traces.mjs",
     "record": "node tools/record.mjs",
     "check-drift": "node tools/check-drift.mjs",
     "bug-replay": "node tools/bug-replay.mjs",
-    "freeze-stats": "node tools/freeze-stats.mjs v0.1"
+    "freeze-stats": "node tools/freeze-stats.mjs v0.2"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1"
