@@ -1,11 +1,13 @@
-// Grid Duel v0.2 sim — UMD pure logic, fixed tick, no DOM/wall-clock/Math.random.
+// Grid Duel v0.3 sim — UMD pure logic, fixed tick, no DOM/wall-clock/Math.random.
 // Spec: 9x9, 45s, same-cell freeze, 3 nodes triple score (raised from
 // double in v0.2: v0.1 review found nodes too small a share of the board
 // to drive the designed snowball). Tick rate 60/s.
-// v0.2 changes from v0.1 (review-driven, real code, no switches):
-// freeze-escape after a short freeze streak (bug-001 deadlock fix),
-// swap contests also freeze (v0.1 swap pass-through), stronger
-// deterministic greedy scripted baseline. Bug replay runs tagged code.
+// v0.2: freeze-escape+cooldown (bug-001), swap freeze (bug-002),
+// greedy scripted baseline (bug-003), node triple score.
+// v0.3: territory decay — a claimed cell reverts to neutral after
+// 25 s unless its owner revisits it (v0.2 review: early territory
+// locked games wire-to-wire, session-06; late churn evaporated
+// 18-point leads, session-09). No switches; replay runs tagged code.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.GridDuelSim = factory();
@@ -27,6 +29,7 @@
       seed: seed >>> 0, tick: 0, phase: 'playing',
       players: [{ x: 0, y: 4, dir: [1, 0] }, { x: 8, y: 4, dir: [-1, 0] }],
       owner: new Array(SIZE * SIZE).fill(-1), // -1 none, 0/1 player
+      ownerAge: new Array(SIZE * SIZE).fill(-1), // tick last claimed/refreshed
       frozen: 0, freezeStreak: 0, maxFreezeStreak: 0, escapes: 0,
       freezeEpisodes: 0, events: [],
       cooldown: [{ until: -1, cell: null }, { until: -1, cell: null }]
@@ -46,10 +49,16 @@
   // inputs: [{dx,dy},{dx,dy}] discrete actions per tick (human/AI/script same interface)
   var MOVE_EVERY = 10; // ticks per cell (6 cells/sec at 60Hz)
   var ESCAPE_AFTER = 3; // frozen move-steps before yielder sidesteps
+  var DECAY_TICKS = 1500; // territory expires after 25 s unvisited (v0.3)
   function step(state, inputs) {
     if (state.phase !== 'playing') return state;
     if (state.tick % MOVE_EVERY !== 0) { state.tick++;
       if (state.tick >= DURATION_TICKS) state.phase = 'settlement'; return state; }
+    for (var di = 0; di < state.owner.length; di++) {
+      if (state.owner[di] >= 0 && state.tick - state.ownerAge[di] > DECAY_TICKS) {
+        state.owner[di] = -1; state.ownerAge[di] = -1;
+      }
+    }
     var next = state.players.map(function (p, i) {
       var d = inputs[i] || { dx: 0, dy: 0 };
       return {
@@ -97,6 +106,7 @@
           cell: [esc[yielder].x, esc[yielder].y] });
         state.players = esc;
         esc.forEach(function (pp, i) {
+          state.ownerAge[idx(pp.x, pp.y)] = state.tick;
           if (state.owner[idx(pp.x, pp.y)] !== i) {
             state.owner[idx(pp.x, pp.y)] = i;
             if (isNode(pp.x, pp.y)) state.events.push({ tick: state.tick, event: 'node-captured', player: i, cell: [pp.x, pp.y] });
@@ -107,6 +117,7 @@
       state.freezeStreak = 0;
       state.players = next;
       next.forEach(function (p, i) {
+        state.ownerAge[idx(p.x, p.y)] = state.tick;
         if (state.owner[idx(p.x, p.y)] !== i) {
           state.owner[idx(p.x, p.y)] = i;
           if (isNode(p.x, p.y)) state.events.push({ tick: state.tick, event: 'node-captured', player: i, cell: [p.x, p.y] });
@@ -124,7 +135,9 @@
     for (var y = 0; y < SIZE; y++) for (var x = 0; x < SIZE; x++) {
       var dist = Math.abs(x - p.x) + Math.abs(y - p.y);
       if (dist === 0) continue;
-      var gain = state.owner[idx(x, y)] === me ? 0 : (isNode(x, y) ? 6 : 2);
+      var gain = state.owner[idx(x, y)] === me
+        ? (state.tick - state.ownerAge[idx(x, y)] > 1000 ? 1 : 0)
+        : (isNode(x, y) ? 6 : 2);
       var opp = state.players[1 - me];
       var oppDist = Math.abs(x - opp.x) + Math.abs(y - opp.y);
       var oppPenalty = (x === opp.x && y === opp.y) ? 100
@@ -149,7 +162,9 @@
       var dist = Math.abs(x - p.x) + Math.abs(y - p.y);
       if (dist === 0) continue;
       if (x === opp.x && y === opp.y) continue;
-      var gain = state.owner[idx(x, y)] === me ? 0 : (isNode(x, y) ? 5 : 2);
+      var gain = state.owner[idx(x, y)] === me
+        ? (state.tick - state.ownerAge[idx(x, y)] > 1000 ? 1 : 0)
+        : (isNode(x, y) ? 5 : 2);
       var s = gain - dist * 0.9;
       if (s > bestScore) { bestScore = s; best = { x: x, y: y }; }
     }

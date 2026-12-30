@@ -91,3 +91,11 @@ evenly while territory decided games; snowball weaker than designed).
 Scripted/keyboard baseline: deterministic greedy (node/territory),
 replacing the v0.1 fixed cycle that lost by 65-76 on every seed.
 Freeze state shown on screen (FREEZE xN). Batch: logs/freeze-stats-v0.2.json.
+
+## v0.3 implemented (2026-12-30, from v0.2 session review)
+Territory decay: claimed cell reverts neutral after 25 s (1500 ticks)
+unless owner revisits (stepping on it refreshes). Expiring cells
+(age >1000 ticks) fade white on screen; AI/scripted assign small gain
+to refreshing them. Rationale: v0.2 session-06 early 43-21 lead locked
+wire-to-wire; session-09 18-point lead evaporated by churn. Batch:
+logs/freeze-stats-v0.3.json; 500-seed AI sweep mean margin +0.17.

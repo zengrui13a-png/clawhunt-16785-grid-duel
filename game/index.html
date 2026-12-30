@@ -50,6 +50,9 @@ function draw(){
     const o=state.owner[y*9+x];
     g.fillStyle=o===0?'#2b6cb0':o===1?'#c53030':'#2d3748';
     g.fillRect(ox+x*cell+2,oy+y*cell+2,cell-4,cell-4);
+    if(o>=0&&state.ownerAge&&state.tick-state.ownerAge[y*9+x]>1000){
+      g.fillStyle='rgba(255,255,255,0.35)';
+      g.fillRect(ox+x*cell+2,oy+y*cell+2,cell-4,cell-4); } // expiring territory (v0.3 decay)
     if(sim.NODES.some(n=>n[0]===x&&n[1]===y)){
       g.fillStyle='#ecc94b';g.beginPath();
       g.arc(ox+x*cell+cell/2,oy+y*cell+cell/2,8,0,7);g.fill();
