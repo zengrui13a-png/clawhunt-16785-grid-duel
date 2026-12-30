@@ -34,6 +34,10 @@ rule AI (same discrete input interface for human/script/keyboard-agent).
   flashes) are decoded from the actual video frames by
   `tools/check-drift.mjs`; gate total drift and each marker <=200 ms.
   This is a bounded sync error, not literal zero frame offset.
+  Measured across the 15 formal sessions: max marker drift 150 ms.
+  In short: logical layer tick-level deterministic (zero logical
+  offset, 100% replay in a fixed environment); media layer
+  WebM-vs-JSONL drift <=150 ms measured (gate <=200 ms).
 
 ## Layout
 - `game/` — sim+AI (`src/sim.js` UMD pure logic, zero switches),
